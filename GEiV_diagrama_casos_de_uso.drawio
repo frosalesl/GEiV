@@ -1,0 +1,171 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="geiv-cu" name="GEiV - Casos de uso (UML)">
+    <mxGraphModel dx="1514" dy="859" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sys" parent="1" style="rounded=0;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;align=left;spacingLeft=15;spacingTop=6;fontStyle=1;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Sistema GEiV" vertex="1">
+          <mxGeometry height="820" width="660" x="110" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Administrar usuarios&lt;br&gt;y perfiles" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="reginst" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar instituciones" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="regconv" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar convenio" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="actconv" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Actualizar convenios" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="prog" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Programar actividades" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="regej" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar ejecución" vertex="1">
+          <mxGeometry height="52" width="170" x="140" y="714" as="geometry" />
+        </mxCell>
+        <mxCell id="consconv" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Consultar convenios" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="consact" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Consultar actividades" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="314" as="geometry" />
+        </mxCell>
+        <mxCell id="login" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Iniciar sesión" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="384" as="geometry" />
+        </mxCell>
+        <mxCell id="alertas" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Visualizar alertas&lt;br&gt;de vencimiento" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="454" as="geometry" />
+        </mxCell>
+        <mxCell id="indic" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Consultar indicadores" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="resaut" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar resolución&lt;br&gt;que autoriza la&lt;br&gt;actividad" vertex="1">
+          <mxGeometry height="64" width="170" x="365" y="598" as="geometry" />
+        </mxCell>
+        <mxCell id="cierre" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar resolución&lt;br&gt;de cierre" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="684" as="geometry" />
+        </mxCell>
+        <mxCell id="oficio" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar oficio" vertex="1">
+          <mxGeometry height="52" width="170" x="365" y="764" as="geometry" />
+        </mxCell>
+        <mxCell id="total" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Visualizar total de&lt;br&gt;actividades" vertex="1">
+          <mxGeometry height="52" width="170" x="590" y="584" as="geometry" />
+        </mxCell>
+        <mxCell id="consof" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Consultar oficios de&lt;br&gt;actividades de apoyo a&lt;br&gt;la gestión asistencial" vertex="1">
+          <mxGeometry height="64" width="170" x="590" y="658" as="geometry" />
+        </mxCell>
+        <mxCell id="filtro" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Filtrar por año" vertex="1">
+          <mxGeometry height="52" width="170" x="590" y="744" as="geometry" />
+        </mxCell>
+        <mxCell id="adm" parent="1" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Administrador" vertex="1">
+          <mxGeometry height="62" width="30" x="45" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ges" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Gestor" vertex="1">
+          <mxGeometry height="62" width="30" x="45" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Visualizador de&lt;br&gt;Subrogancia" vertex="1">
+          <mxGeometry height="62" width="30" x="840" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="cg" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Visualizador de&lt;br&gt;Control de Gestión" vertex="1">
+          <mxGeometry height="62" width="30" x="840" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="adm" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="admin" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="reginst" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="regconv" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="360" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="actconv" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="360" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="prog" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="420" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="regej" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="420" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="consconv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="sub" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="consconv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="consact" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="sub" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="consact" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="login" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="sub" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="login" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="alertas" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="sub" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="alertas" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="ges" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="indic" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="sub" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="indic" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="cg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;" target="login" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="cg" style="endArrow=none;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0;exitY=0.3333333333333333;exitDx=0;exitDy=0;exitPerimeter=0;" target="consof" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="adm" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="ges" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="actconv" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="consconv" value="extend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="resaut" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="prog" value="extend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-14" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="regej" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="cierre" value="include">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="regej" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="oficio" value="include">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="16" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="consof" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="total" value="include">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="42" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="filtro" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="consof" value="extend">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="42" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
