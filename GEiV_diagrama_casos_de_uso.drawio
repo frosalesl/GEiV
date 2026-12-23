@@ -135,22 +135,22 @@
         <mxCell id="e19" edge="1" parent="1" source="adm" style="endArrow=block;endFill=0;endSize=14;html=1;rounded=0;strokeColor=#000000;strokeWidth=1;" target="ges" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e20" edge="1" parent="1" source="actconv" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="consconv" value="extend">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-14" as="offset" />
+        <mxCell id="e20" edge="1" parent="1" source="actconv" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="consconv" value="&quot;extend&quot;">
+          <mxGeometry relative="1" x="0.0182" y="14" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e21" edge="1" parent="1" source="resaut" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="prog" value="extend">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint y="-14" as="offset" />
+        <mxCell id="e21" edge="1" parent="1" source="resaut" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="prog" value="&quot;extend&quot;">
+          <mxGeometry relative="1" x="0.0182" y="-14" as="geometry">
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e22" edge="1" parent="1" source="regej" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="cierre" value="include">
+        <mxCell id="e22" edge="1" parent="1" source="regej" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="cierre" value="&quot;include&quot;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="-16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e23" edge="1" parent="1" source="oficio" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;entryX=0.896;entryY=0.753;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="regej" value="extend">
+        <mxCell id="e23" edge="1" parent="1" source="oficio" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;entryX=0.896;entryY=0.753;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="regej" value="&quot;extend&quot;">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="16" as="offset" />
           </mxGeometry>
