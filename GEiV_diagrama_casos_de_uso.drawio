@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="geiv-cu" name="GEiV - Casos de uso (UML)">
-    <mxGraphModel dx="1514" dy="859" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="860" math="0" shadow="0">
+    <mxGraphModel dx="1638" dy="864" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="860" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -22,7 +22,7 @@
         <mxCell id="prog" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Programar actividades" vertex="1">
           <mxGeometry height="52" width="170" x="140" y="604" as="geometry" />
         </mxCell>
-        <mxCell id="regej" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Registrar ejecución" vertex="1">
+        <mxCell id="regej" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Cerrar actividad" vertex="1">
           <mxGeometry height="52" width="170" x="140" y="714" as="geometry" />
         </mxCell>
         <mxCell id="consconv" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#000000;spacing=0;fontFamily=Arial;fontSize=12;fontColor=#000000;" value="Consultar convenios" vertex="1">
@@ -150,7 +150,7 @@
             <mxPoint y="-16" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e23" edge="1" parent="1" source="regej" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;" target="oficio" value="include">
+        <mxCell id="e23" edge="1" parent="1" source="oficio" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;rounded=0;strokeColor=#000000;labelBackgroundColor=#ffffff;fontFamily=Arial;fontSize=12;fontColor=#000000;entryX=0.896;entryY=0.753;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="regej" value="extend">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="16" as="offset" />
           </mxGeometry>
