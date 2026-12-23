@@ -696,7 +696,7 @@
             <mxRectangle height="26" width="36" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="UJli84fcV0lc9wR7OdNQ-754" parent="UJli84fcV0lc9wR7OdNQ-752" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;fontStyle=0;overflow=hidden;fontSize=12;" value="descripcion : VARCHAR (255)" vertex="1">
+        <mxCell id="UJli84fcV0lc9wR7OdNQ-754" parent="UJli84fcV0lc9wR7OdNQ-752" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;fontStyle=0;overflow=hidden;fontSize=12;" value="descripcion : VARCHAR(255)" vertex="1">
           <mxGeometry height="26" width="234" x="36" as="geometry">
             <mxRectangle height="26" width="234" as="alternateBounds" />
           </mxGeometry>
