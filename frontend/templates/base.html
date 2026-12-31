@@ -19,6 +19,9 @@
     <nav>
       <a href="{{ url_for('auth.panel') }}">Panel principal</a>
       <a href="{{ url_for('perfil.mi_perfil') }}">Mi perfil</a>
+      {% if session['rol'] in ['Gestor', 'Administrador'] %}
+        <a href="{{ url_for('convenios.instituciones') }}">Instituciones</a>
+      {% endif %}
       {% if session['rol'] == 'Administrador' %}
         <a href="{{ url_for('admin.usuarios') }}">Usuarios y perfiles</a>
       {% endif %}

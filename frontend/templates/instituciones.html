@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Instituciones</h1>
+  <h2>{{ 'Editar institución' if actual else 'Registrar institución' }}</h2>
+  <form method="post" class="formulario">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <input type="hidden" name="id_institucion" value="{{ actual.id_institucion if actual else '' }}">
+    <label>Nombre de la institución <input name="nombre" maxlength="150" required value="{{ actual.nombre if actual else '' }}"></label>
+    <label>Tipo de institución
+      <select name="tipo_institucion">
+        {% for t in tipos %}
+        <option {% if actual and actual.tipo_institucion == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Nombre de la contraparte <input name="nombre_contacto" maxlength="100" required value="{{ actual.nombre_contacto if actual else '' }}"></label>
+    <label>Correo de contacto <input type="email" name="correo_contacto" maxlength="100" required value="{{ actual.correo_contacto if actual else '' }}"></label>
+    <label>Teléfono de contacto <input name="telefono_contacto" maxlength="30" value="{{ actual.telefono_contacto or '' if actual else '' }}"></label>
+    <button>Guardar</button>
+    {% if actual %}<a href="{{ url_for('convenios.instituciones') }}">Cancelar</a>{% endif %}
+  </form>
+
+  <h2>Instituciones registradas</h2>
+  <div class="tabla">
+    <table>
+      <tr><th>Nombre</th><th>Tipo</th><th>Contraparte</th><th>Correo</th><th>Teléfono</th><th>Acción</th></tr>
+      {% for i in instituciones %}
+      <tr>
+        <td>{{ i.nombre }}</td>
+        <td>{{ i.tipo_institucion }}</td>
+        <td>{{ i.nombre_contacto }}</td>
+        <td>{{ i.correo_contacto }}</td>
+        <td>{{ i.telefono_contacto or '-' }}</td>
+        <td>
+          <a href="{{ url_for('convenios.instituciones', editar=i.id_institucion) }}">Editar</a>
+          <form method="post" action="{{ url_for('convenios.eliminar_institucion', id_institucion=i.id_institucion) }}"
+                onsubmit="return confirm('¿Eliminar esta institución?')">
+            <input type="hidden" name="token" value="{{ session['token'] }}">
+            <button title="Eliminar" aria-label="Eliminar institución">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Aún no hay instituciones.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

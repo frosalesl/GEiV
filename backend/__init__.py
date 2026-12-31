@@ -8,6 +8,7 @@ from flask import Flask, render_template
 from .blueprints.auth import auth
 from .blueprints.admin import admin
 from .blueprints.perfil import perfil
+from .blueprints.convenios import convenios
 from .db import get_connection
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -25,6 +26,7 @@ def create_app():
     app.register_blueprint(auth)
     app.register_blueprint(admin)
     app.register_blueprint(perfil)
+    app.register_blueprint(convenios)
 
     @app.get("/")
     def inicio():
