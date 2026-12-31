@@ -171,4 +171,4 @@ def actualizar(id_actividad):
         registrar(cur, "CERRAR" if accion == "cerrar" else "EDITAR", id_actividad, mensaje)
         con.commit()
     flash(mensaje, "ok")
-    return volver
+    return volver 
