@@ -58,6 +58,7 @@
         <td>{{ 'Sí' if a.apoyo_gestion_asistencial else 'No' }}</td>
         <td>{{ a.numero_resolucion_autorizacion or 'Pendiente' }}</td>
         <td>
+          <a href="{{ url_for('actividades.detalle', id_actividad=a.id_actividad) }}">Ver</a>
           {% if session['rol'] in ['Gestor', 'Administrador'] and a.estado == 'Programada' %}
           <form method="post" action="{{ url_for('actividades.eliminar', id_actividad=a.id_actividad) }}"
                 onsubmit="return confirm('¿Eliminar esta actividad?')">

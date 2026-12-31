@@ -40,3 +40,8 @@ td form {
 td {
   white-space: nowrap;
 }
+
+input:disabled {
+  background: #e5e7eb;
+  cursor: not-allowed;
+}

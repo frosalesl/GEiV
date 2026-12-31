@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <p><a href="{{ url_for('actividades.lista', anio=a.anio) }}">Volver a actividades</a></p>
+  <h1>{{ a.nombre_actividad }}</h1>
+  <p>{{ a.nombre_convenio }} · {{ meses[a.mes_programado - 1] }} {{ a.anio }} · Estado: <strong>{{ a.estado }}</strong></p>
+  <p>Resolución que autoriza: {{ a.numero_resolucion_autorizacion or 'Pendiente' }}</p>
+  {% if a.numero_resolucion_cierre %}<p>Resolución de cierre: N° {{ a.numero_resolucion_cierre }}</p>{% endif %}
+  {% if a.fecha_ejecucion %}<p>Fecha de ejecución: {{ a.fecha_ejecucion.strftime('%d-%m-%Y') }}</p>{% endif %}
+  {% if a.estado == 'Ejecutada' %}
+    <p>Oficio: {% if oficio %}N° {{ oficio.numero_oficio }} del {{ oficio.fecha_oficio.strftime('%d-%m-%Y') }}{% else %}<strong>sin verificador</strong>{% endif %}</p>
+  {% endif %}
+
+  {% set edita = session['rol'] in ['Gestor', 'Administrador'] %}
+  {% if edita and a.estado == 'Programada' %}
+  <h2>Resolución que autoriza</h2>
+  <form method="post" class="formulario">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <input type="hidden" name="accion" value="autorizar">
+    <label>N° de resolución <input name="numero" maxlength="50" required value="{{ a.numero_resolucion_autorizacion or '' }}"></label>
+    <label>Fecha <input type="date" name="fecha" required value="{{ a.fecha_resolucion_autorizacion or '' }}"></label>
+    <button>Guardar</button>
+  </form>
+
+  <h2>Cerrar actividad</h2>
+  <form method="post" class="formulario" id="cierre" onsubmit="return confirm('¿Cerrar la actividad?')">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <input type="hidden" name="accion" value="cerrar">
+    <label>Estado
+      <select name="estado" required>
+        <option value="">Seleccionar</option>
+        <option>Ejecutada</option>
+        <option>No ejecutada</option>
+      </select>
+    </label>
+    <label>Fecha de ejecución <input type="date" name="fecha_ejecucion" class="solo-ejecutada" required disabled></label>
+    <label>N° de resolución de cierre <input name="numero" maxlength="50" required></label>
+    <label>Fecha de la resolución <input type="date" name="fecha" required></label>
+    <label>N° de oficio de agradecimiento (opcional) <input name="numero_oficio" maxlength="50" class="solo-ejecutada" disabled></label>
+    <label>Fecha del oficio <input type="date" name="fecha_oficio" class="solo-ejecutada" disabled></label>
+    <button>Cerrar</button>
+  </form>
+  <script>
+    const cierre = document.getElementById("cierre");
+    cierre.estado.addEventListener("change", () => {
+      const bloquear = cierre.estado.value !== "Ejecutada";
+      cierre.querySelectorAll(".solo-ejecutada").forEach((campo) => {
+        campo.disabled = bloquear;
+        if (bloquear) campo.value = "";
+      });
+    });
+  </script>
+    {% endif %}
+    {% if edita and a.estado == 'Ejecutada' %}
+
+  <h2>Oficio de agradecimiento</h2>
+  <form method="post" class="formulario">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <input type="hidden" name="accion" value="oficio">
+    <label>N° de oficio <input name="numero" maxlength="50" required value="{{ oficio.numero_oficio if oficio else '' }}"></label>
+    <label>Fecha del oficio <input type="date" name="fecha" required value="{{ oficio.fecha_oficio if oficio else '' }}"></label>
+    <button>Guardar oficio</button>
+  </form>
+  {% endif %}
+{% endblock %}

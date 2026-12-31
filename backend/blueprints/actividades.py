@@ -89,3 +89,86 @@ def eliminar(id_actividad):
     except pymysql.err.IntegrityError:
         flash("No se puede eliminar: tiene un oficio asociado.")
     return redirect(url_for("actividades.lista"))
+
+@actividades.get("/actividades/<int:id_actividad>")
+@requiere_rol("Gestor", "Administrador", "Visualizador de Subrogancia")
+def detalle(id_actividad):
+    with get_connection() as con, con.cursor() as cur:
+        cur.execute(
+            "SELECT a.*, c.nombre_convenio FROM actividades a "
+            "JOIN convenios c ON c.id_convenio = a.id_convenio WHERE a.id_actividad = %s",
+            (id_actividad,))
+        a = cur.fetchone()
+        if not a:
+            abort(404)
+        cur.execute("SELECT * FROM oficios_actividades WHERE id_actividad = %s", (id_actividad,))
+        oficio = cur.fetchone()
+    return render_template("actividad.html", a=a, oficio=oficio, meses=MESES)
+
+
+@actividades.post("/actividades/<int:id_actividad>")
+@requiere_rol("Gestor", "Administrador")
+def actualizar(id_actividad):
+    f = request.form
+    if f.get("token") != session.get("token"):
+        abort(400)
+    accion = f.get("accion")
+    numero = f.get("numero", "").strip()
+    fecha = f.get("fecha")
+    volver = redirect(url_for("actividades.detalle", id_actividad=id_actividad))
+    if accion not in ("autorizar", "cerrar", "oficio") or not (numero and fecha):
+        flash("Indica el número y la fecha.")
+        return volver
+
+    with get_connection() as con, con.cursor() as cur:
+        cur.execute("SELECT estado FROM actividades WHERE id_actividad = %s FOR UPDATE",
+                    (id_actividad,))
+        a = cur.fetchone()
+        if not a:
+            abort(404)
+        if accion == "oficio":
+            if a["estado"] != "Ejecutada":
+                flash("El oficio solo corresponde a actividades ejecutadas.")
+                return volver
+            cur.execute(
+                "INSERT INTO oficios_actividades (id_actividad, numero_oficio, fecha_oficio) "
+                "VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE "
+                "numero_oficio = %s, fecha_oficio = %s",
+                (id_actividad, numero, fecha, numero, fecha))
+            mensaje = "Oficio guardado."
+        elif a["estado"] != "Programada":
+            flash("La actividad ya está cerrada.")
+            return volver
+        elif accion == "autorizar":
+            cur.execute(
+                "UPDATE actividades SET numero_resolucion_autorizacion=%s, "
+                "fecha_resolucion_autorizacion=%s WHERE id_actividad=%s",
+                (numero, fecha, id_actividad))
+            mensaje = "Autorización guardada."
+        else:
+            estado = f.get("estado")
+            ejecucion = f.get("fecha_ejecucion") or None
+            if estado not in ("Ejecutada", "No ejecutada"):
+                flash("Indica si fue ejecutada o no.")
+                return volver
+            if estado == "Ejecutada" and not ejecucion:
+                flash("Indica la fecha de ejecución.")
+                return volver
+            oficio = f.get("numero_oficio", "").strip()
+            fecha_oficio = f.get("fecha_oficio") or None
+            if estado == "Ejecutada" and bool(oficio) != bool(fecha_oficio):
+                flash("El oficio necesita número y fecha.")
+                return volver
+            if estado == "Ejecutada" and oficio:
+                cur.execute(
+                    "INSERT INTO oficios_actividades (id_actividad, numero_oficio, fecha_oficio) "
+                    "VALUES (%s, %s, %s)", (id_actividad, oficio, fecha_oficio))
+            cur.execute(
+                "UPDATE actividades SET estado=%s, fecha_ejecucion=%s, "
+                "numero_resolucion_cierre=%s, fecha_resolucion_cierre=%s WHERE id_actividad=%s",
+                (estado, ejecucion if estado == "Ejecutada" else None, numero, fecha, id_actividad))
+            mensaje = "Actividad cerrada."
+        registrar(cur, "CERRAR" if accion == "cerrar" else "EDITAR", id_actividad, mensaje)
+        con.commit()
+    flash(mensaje, "ok")
+    return volver
