@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Administración de usuarios y perfiles</h1>
+  <div class="tabla">
+    <table>
+      <tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Perfil</th><th>Estado</th><th>Acción</th></tr>
+      {% for u in usuarios %}
+      <tr>
+        <td>{{ u.nombre }}</td>
+        <td>{{ u.nombre_usuario }}</td>
+        <td>{{ u.correo }}</td>
+        <td>{{ u.nombre_rol }}</td>
+        <td>{{ u.estado }}</td>
+        <td><a href="{{ url_for('admin.usuarios', editar=u.id_usuario) }}">Editar</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2>{{ 'Editar usuario' if actual else 'Crear usuario' }}</h2>
+  <form method="post" class="formulario">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <input type="hidden" name="id_usuario" value="{{ actual.id_usuario if actual else '' }}">
+    <label>Nombre <input name="nombre" maxlength="100" required value="{{ actual.nombre if actual else '' }}"></label>
+    <label>Usuario <input name="usuario" maxlength="60" required value="{{ actual.nombre_usuario if actual else '' }}"></label>
+    <label>Correo electrónico <input type="email" name="correo" maxlength="100" required value="{{ actual.correo if actual else '' }}"></label>
+    <label>Perfil
+      <select name="id_rol">
+        {% for r in roles %}
+        <option value="{{ r.id_rol }}" {% if actual and actual.id_rol == r.id_rol %}selected{% endif %}>{{ r.nombre_rol }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Estado
+      <select name="estado">
+        {% for e in ['Activo', 'Inactivo'] %}
+        <option {% if actual and actual.estado == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>{{ 'Nueva contraseña (opcional)' if actual else 'Contraseña inicial' }}
+      <input type="password" name="clave" minlength="8" autocomplete="new-password" {% if not actual %}required{% endif %}>
+    </label>
+    <button>Guardar</button>
+    {% if actual %}<a href="{{ url_for('admin.usuarios') }}">Cancelar</a>{% endif %}
+  </form>
+{% endblock %}

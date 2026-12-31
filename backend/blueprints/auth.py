@@ -4,6 +4,7 @@ import click
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from ..authz import requiere_rol
 from ..db import get_connection
 
 auth = Blueprint("auth", __name__, cli_group=None)
@@ -61,9 +62,8 @@ def validar(usuario, clave):
 
 
 @auth.get("/panel")
+@requiere_rol()
 def panel():
-    if "id_usuario" not in session:
-        return redirect(url_for("auth.login"))
     return render_template("panel.html")
 
 

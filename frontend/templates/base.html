@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GEiV</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <strong>GEiV</strong>
+    <span>{{ session['nombre'] }} · {{ session['rol'] }}</span>
+    <form method="post" action="{{ url_for('auth.salir') }}">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+      <button>Cerrar sesión</button>
+    </form>
+  </header>
+  <div class="contenedor">
+    <nav>
+      <a href="{{ url_for('auth.panel') }}">Panel principal</a>
+      {% if session['rol'] == 'Administrador' %}
+        <a href="{{ url_for('admin.usuarios') }}">Usuarios y perfiles</a>
+      {% endif %}
+    </nav>
+    <section>
+      {% for mensaje in get_flashed_messages() %}
+        <p class="aviso">{{ mensaje }}</p>
+      {% endfor %}
+      {% block contenido %}{% endblock %}
+    </section>
+  </div>
+</body>
+</html>

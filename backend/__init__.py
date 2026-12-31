@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template
 
 from .blueprints.auth import auth
+from .blueprints.admin import admin
 from .db import get_connection
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -21,6 +22,7 @@ def create_app():
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
     app.register_blueprint(auth)
+    app.register_blueprint(admin)
 
     @app.get("/")
     def inicio():
