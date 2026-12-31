@@ -1,4 +1,5 @@
 import os
+import importlib
 from datetime import timedelta
 from pathlib import Path
 
@@ -8,9 +9,17 @@ from flask import Flask, render_template
 from .blueprints.auth import auth
 from .blueprints.admin import admin
 from .blueprints.perfil import perfil
-from .blueprints.convenios import convenios
-from .blueprints.actividades import actividades
 from .db import get_connection
+
+try:
+    actividades = importlib.import_module(".blueprints.actividades", __package__).actividades
+except (ImportError, AttributeError):
+    actividades = None
+
+try:
+    convenios = importlib.import_module(".blueprints.convenios", __package__).convenios
+except (ImportError, AttributeError):
+    convenios = None
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
