@@ -25,16 +25,20 @@
       {% if session['rol'] != 'Visualizador de Control de Gestión' %}
         <a href="{{ url_for('convenios.lista_convenios') }}">Convenios</a>
       {% endif %}
+      {% if session['rol'] != 'Visualizador de Control de Gestión' %}
+        <a href="{{ url_for('actividades.lista') }}">Actividades</a>
+      {% endif %}
       {% if session['rol'] == 'Administrador' %}
         <a href="{{ url_for('admin.usuarios') }}">Usuarios y perfiles</a>
       {% endif %}
     </nav>
     <section>
-      {% for mensaje in get_flashed_messages() %}
-        <p class="aviso">{{ mensaje }}</p>
+      {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <p class="aviso {{ categoria }}">{{ mensaje }}</p>
       {% endfor %}
       {% block contenido %}{% endblock %}
     </section>
   </div>
+  <script src="{{ url_for('static', filename='js/formularios.js') }}"></script>
 </body>
 </html>

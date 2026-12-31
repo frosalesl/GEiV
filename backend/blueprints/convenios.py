@@ -52,7 +52,7 @@ def guardar_institucion():
             (session["id_usuario"], accion, afectado, f"Institución {datos[0]}"))
         con.commit()
 
-    flash("Institución guardada.")
+    flash("Institución guardada.", "ok")
     return redirect(url_for("convenios.instituciones"))
 
 @convenios.post("/instituciones/<int:id_institucion>/eliminar")
@@ -137,7 +137,7 @@ def guardar_convenio():
                 "id_registro_afectado, descripcion) VALUES (%s, 'CREAR', 'convenios', %s, %s)",
                 (session["id_usuario"], nuevo, f"Convenio {d['nombre_convenio']}"[:255]))
             con.commit()
-        flash("Convenio registrado.")
+        flash("Convenio registrado.", "ok")
     return redirect(url_for("convenios.lista_convenios"))
 
 TIPOS_CAMBIO = ["Modificación", "Renovación", "Cierre por vencimiento", "Término anticipado"]
@@ -220,5 +220,23 @@ def actualizar_convenio(id_convenio):
             (session["id_usuario"], "CERRAR" if cierre else "EDITAR", id_convenio,
              f"{tipo}. Vigencia anterior: {c['fecha_inicio']} a {c['fecha_termino']}"))
         con.commit()
-    flash("Convenio actualizado.")
+    flash("Convenio actualizado.", "ok")
     return volver
+
+@convenios.post("/convenios/<int:id_convenio>/eliminar")
+@requiere_rol("Gestor", "Administrador")
+def eliminar_convenio(id_convenio):
+    if request.form.get("token") != session.get("token"):
+        abort(400)
+    try:
+        with get_connection() as con, con.cursor() as cur:
+            if cur.execute("DELETE FROM convenios WHERE id_convenio = %s", (id_convenio,)):
+                cur.execute(
+                    "INSERT INTO historial_cambios (id_usuario, accion, entidad_afectada, "
+                    "id_registro_afectado, descripcion) VALUES (%s, 'ELIMINAR', 'convenios', %s, %s)",
+                    (session["id_usuario"], id_convenio, "Elimina convenio"))
+                con.commit()
+                flash("Convenio eliminado.")
+    except pymysql.err.IntegrityError:
+        flash("No se puede eliminar: tiene actualizaciones o actividades. Usa el cierre.")
+    return redirect(url_for("convenios.lista_convenios"))

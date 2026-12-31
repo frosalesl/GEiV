@@ -59,7 +59,16 @@
         <td>{{ c.fecha_inicio.strftime('%d-%m-%Y') }}</td>
         <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
         <td>{{ c.estado }}</td>
-        <td><a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a></td>
+        <td>
+          <a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a>
+          {% if session['rol'] in ['Gestor', 'Administrador'] %}
+          <form method="post" action="{{ url_for('convenios.eliminar_convenio', id_convenio=c.id_convenio) }}"
+                onsubmit="return confirm('¿Eliminar este convenio?')">
+            <input type="hidden" name="token" value="{{ session['token'] }}">
+            <button title="Eliminar" aria-label="Eliminar convenio">🗑️</button>
+          </form>
+          {% endif %}
+        </td>
       </tr>
       {% else %}
       <tr><td colspan="6">No hay convenios para mostrar.</td></tr>

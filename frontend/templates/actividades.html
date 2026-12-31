@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Actividades por convenio</h1>
+
+  {% if session['rol'] in ['Gestor', 'Administrador'] %}
+  <details>
+    <summary>Programar actividad</summary>
+    <form method="post" class="formulario">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+      <label>Convenio
+        <select name="id_convenio" required>
+          <option value="">Seleccione un convenio</option>
+          {% for c in convenios if c.estado != 'Cerrado' %}
+          <option value="{{ c.id_convenio }}">{{ c.nombre_convenio }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Nombre de la actividad <input name="nombre_actividad" maxlength="200" required></label>
+      <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ anio }}" required></label>
+      <label>Mes programado
+        <select name="mes_programado">
+          {% for m in meses %}<option value="{{ loop.index }}">{{ m }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Apoyo a la gestión asistencial
+        <select name="apoyo"><option value="0">No</option><option value="1">Sí</option></select>
+      </label>
+      <label>N° de resolución que autoriza (opcional) <input name="numero_resolucion_autorizacion" maxlength="50"></label>
+      <label>Fecha de resolución (opcional) <input type="date" name="fecha_resolucion_autorizacion"></label>
+      <button>Guardar</button>
+    </form>
+  </details>
+  {% endif %}
+
+  <h2>Consultar actividades</h2>
+  <form method="get" class="formulario">
+    <label>Convenio
+      <select name="convenio">
+        <option value="">Todos</option>
+        {% for c in convenios %}
+        <option value="{{ c.id_convenio }}" {% if id_convenio == c.id_convenio %}selected{% endif %}>{{ c.nombre_convenio }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ anio }}"></label>
+    <button>Filtrar</button>
+  </form>
+
+  <div class="tabla">
+    <table>
+      <tr><th>Actividad</th><th>Convenio</th><th>Mes</th><th>Estado</th><th>Apoyo asistencial</th><th>Resolución</th><th>Acción</th></tr>
+      {% for a in actividades %}
+      <tr>
+        <td>{{ a.nombre_actividad }}</td>
+        <td>{{ a.nombre_convenio }}</td>
+        <td>{{ meses[a.mes_programado - 1] }}</td>
+        <td>{{ a.estado }}</td>
+        <td>{{ 'Sí' if a.apoyo_gestion_asistencial else 'No' }}</td>
+        <td>{{ a.numero_resolucion_autorizacion or 'Pendiente' }}</td>
+        <td>
+          {% if session['rol'] in ['Gestor', 'Administrador'] and a.estado == 'Programada' %}
+          <form method="post" action="{{ url_for('actividades.eliminar', id_actividad=a.id_actividad) }}"
+                onsubmit="return confirm('¿Eliminar esta actividad?')">
+            <input type="hidden" name="token" value="{{ session['token'] }}">
+            <button title="Eliminar" aria-label="Eliminar actividad">🗑️</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No hay actividades para ese año.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

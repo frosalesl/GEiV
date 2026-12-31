@@ -80,5 +80,5 @@ def guardar():
         flash("El usuario o el correo ya existen.")
         return volver
 
-    flash("Cuenta guardada.")
+    flash("Cuenta guardada.", "ok")
     return redirect(url_for("admin.usuarios"))

@@ -52,5 +52,5 @@ def mi_perfil():
             flash("Ese correo ya está registrado.")
             return redirect(url_for("perfil.mi_perfil"))
     session["nombre"] = nombre
-    flash("Datos guardados.")
+    flash("Datos guardados.", "ok")
     return redirect(url_for("perfil.mi_perfil"))
