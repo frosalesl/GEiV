@@ -51,7 +51,7 @@
 
   <div class="tabla">
     <table>
-      <tr><th>Convenio</th><th>Institución</th><th>Inicio</th><th>Término</th><th>Estado</th></tr>
+      <tr><th>Convenio</th><th>Institución</th><th>Inicio</th><th>Término</th><th>Estado</th><th>Acción</th></tr>
       {% for c in convenios %}
       <tr>
         <td>{{ c.nombre_convenio }}</td>
@@ -59,9 +59,10 @@
         <td>{{ c.fecha_inicio.strftime('%d-%m-%Y') }}</td>
         <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
         <td>{{ c.estado }}</td>
+        <td><a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a></td>
       </tr>
       {% else %}
-      <tr><td colspan="5">No hay convenios para mostrar.</td></tr>
+      <tr><td colspan="6">No hay convenios para mostrar.</td></tr>
       {% endfor %}
     </table>
   </div>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <p><a href="{{ url_for('convenios.lista_convenios') }}">Volver a convenios</a></p>
+  <h1>{{ c.nombre_convenio }}</h1>
+  <p>{{ c.institucion }} · Estado: <strong>{{ c.estado }}</strong></p>
+  <p>Vigencia: {{ c.fecha_inicio.strftime('%d-%m-%Y') }} a {{ c.fecha_termino.strftime('%d-%m-%Y') }}</p>
+  <p>Resolución N° {{ c.numero_resolucion_aprobacion }} del {{ c.fecha_resolucion_aprobacion.strftime('%d-%m-%Y') }}</p>
+
+  {% if session['rol'] in ['Gestor', 'Administrador'] and c.estado != 'Cerrado' %}
+  <h2>Actualizar, renovar o cerrar</h2>
+  <form method="post" class="formulario" onsubmit="return confirm('¿Guardar este cambio?')">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <label>Tipo de actualización
+      <select name="tipo_actualizacion">
+        {% for t in tipos %}<option>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Nombre del convenio (solo modificación) <input name="nombre_convenio" maxlength="200" value="{{ c.nombre_convenio }}"></label>
+    <label>Nueva fecha de inicio (opcional) <input type="date" name="nueva_fecha_inicio"></label>
+    <label>Nueva fecha de término <input type="date" name="nueva_fecha_termino"></label>
+    <label>N° de resolución <input name="numero_resolucion" maxlength="50" required></label>
+    <label>Fecha de resolución <input type="date" name="fecha_resolucion" required></label>
+    <label>Observaciones <textarea name="observaciones" rows="3"></textarea></label>
+    <button>Guardar</button>
+  </form>
+  {% endif %}
+
+  <h2>Historial de actualizaciones</h2>
+  <div class="tabla">
+    <table>
+      <tr><th>Fecha</th><th>Tipo</th><th>Nuevo término</th><th>Resolución</th><th>Observaciones</th></tr>
+      {% for h in historial %}
+      <tr>
+        <td>{{ h.fecha_registro.strftime('%d-%m-%Y') }}</td>
+        <td>{{ h.tipo_actualizacion }}</td>
+        <td>{{ h.nueva_fecha_termino.strftime('%d-%m-%Y') if h.nueva_fecha_termino else '-' }}</td>
+        <td>N° {{ h.numero_resolucion }}</td>
+        <td>{{ h.observaciones or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Sin actualizaciones.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}
