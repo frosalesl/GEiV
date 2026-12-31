@@ -12,6 +12,7 @@ from .blueprints.control import control
 from .blueprints.convenios import convenios
 from .blueprints.perfil import perfil
 from .db import get_connection
+from .blueprints.alertas import alertas
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -32,6 +33,7 @@ def create_app():
     app.register_blueprint(convenios)
     app.register_blueprint(actividades)
     app.register_blueprint(control)
+    app.register_blueprint(alertas)
 
     @app.get("/")
     def inicio():
