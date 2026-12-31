@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Mi perfil</h1>
+  <p>Usuario: {{ u.nombre_usuario }} · Perfil: {{ session['rol'] }}</p>
+  <form method="post" class="formulario">
+    <input type="hidden" name="token" value="{{ session['token'] }}">
+    <label>Nombre <input name="nombre" maxlength="100" required value="{{ u.nombre }}"></label>
+    <label>Correo electrónico <input type="email" name="correo" maxlength="100" required value="{{ u.correo }}"></label>
+    <h2>Cambiar contraseña (opcional)</h2>
+    <label>Contraseña actual <input type="password" name="actual" autocomplete="current-password"></label>
+    <label>Nueva contraseña <input type="password" name="nueva" minlength="8" autocomplete="new-password"></label>
+    <label>Repetir nueva contraseña <input type="password" name="repetir" autocomplete="new-password"></label>
+    <button>Guardar</button>
+  </form>
+{% endblock %}
