@@ -1,12 +1,20 @@
+from pathlib import Path
+
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
 from .db import get_connection
 
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+
 
 def create_app():
     load_dotenv()
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder=str(FRONTEND / "templates"),
+        static_folder=str(FRONTEND / "static"),
+    )
 
     @app.get("/")
     def inicio():
