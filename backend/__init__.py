@@ -1,25 +1,17 @@
 import os
-import importlib
 from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
-from .blueprints.auth import auth
+from .blueprints.actividades import actividades
 from .blueprints.admin import admin
+from .blueprints.auth import auth
+from .blueprints.control import control
+from .blueprints.convenios import convenios
 from .blueprints.perfil import perfil
 from .db import get_connection
-
-try:
-    actividades = importlib.import_module(".blueprints.actividades", __package__).actividades
-except (ImportError, AttributeError):
-    actividades = None
-
-try:
-    convenios = importlib.import_module(".blueprints.convenios", __package__).convenios
-except (ImportError, AttributeError):
-    convenios = None
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -33,11 +25,13 @@ def create_app():
     )
     app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+
     app.register_blueprint(auth)
     app.register_blueprint(admin)
     app.register_blueprint(perfil)
     app.register_blueprint(convenios)
     app.register_blueprint(actividades)
+    app.register_blueprint(control)
 
     @app.get("/")
     def inicio():

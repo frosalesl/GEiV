@@ -7,6 +7,15 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ..authz import requiere_rol
 from ..db import get_connection
 
+try:
+    from importlib import import_module
+
+    datos_panel = import_module(
+        f"{__package__.rsplit('.', 1)[0]}.services.panel"
+    ).datos_panel
+except ImportError:
+    datos_panel = None
+
 auth = Blueprint("auth", __name__, cli_group=None)
 
 
@@ -64,7 +73,9 @@ def validar(usuario, clave):
 @auth.get("/panel")
 @requiere_rol()
 def panel():
-    return render_template("panel.html")
+    if session["rol"] == "Visualizador de Control de Gestión":
+        return redirect(url_for("control.consulta"))
+    return render_template("panel.html", **datos_panel())
 
 
 @auth.post("/salir")

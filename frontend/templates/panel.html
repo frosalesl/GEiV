@@ -1,5 +1,49 @@
 {% extends "base.html" %}
 {% block contenido %}
   <h1>Panel principal</h1>
-  <p>Bienvenido, {{ session['nombre'] }}.</p>
+  {% if session['rol'] == 'Visualizador de Control de Gestión' %}
+    <p>Bienvenido, {{ session['nombre'] }}.</p>
+  {% else %}
+  <div class="tarjetas">
+    <div class="tarjeta">Convenios vigentes<strong>{{ conteo.get('Vigente', 0) }}</strong></div>
+    <div class="tarjeta">Por vencer (70 días)<strong>{{ conteo.get('Por vencer', 0) }}</strong></div>
+    <div class="tarjeta">Convenios vencidos<strong>{{ conteo.get('Vencido', 0) }}</strong></div>
+    <div class="tarjeta">Cumplimiento {{ anio }}<strong>{{ cumplimiento }} %</strong>{{ ejecutadas }} de {{ meta }} obligatorias</div>
+  </div>
+
+  <h2>Alertas de vencimiento de convenios</h2>
+  <div class="tabla">
+    <table>
+      <tr><th>Convenio</th><th>Vence</th><th>Días restantes</th><th>Acción</th></tr>
+      {% for c in por_vencer %}
+      <tr>
+        <td>{{ c.nombre_convenio }}</td>
+        <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
+        <td>{{ c.dias }}</td>
+        <td><a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">Sin convenios por vencer.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2>Alertas de actividades</h2>
+  <div class="tabla">
+    <table>
+      <tr><th>Actividad</th><th>Convenio</th><th>Mes</th><th>Situación</th><th>Acción</th></tr>
+      {% for a in alertas %}
+      <tr>
+        <td>{{ a.nombre_actividad }}</td>
+        <td>{{ a.nombre_convenio }}</td>
+        <td>{{ a.mes_programado }}/{{ a.anio }}</td>
+        <td>{{ a.situacion }}</td>
+        <td><a href="{{ url_for('actividades.detalle', id_actividad=a.id_actividad) }}">Ver</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Sin alertas de actividades.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
 {% endblock %}

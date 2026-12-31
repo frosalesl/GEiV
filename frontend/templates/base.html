@@ -17,7 +17,11 @@
   </header>
   <div class="contenedor">
     <nav>
-      <a href="{{ url_for('auth.panel') }}">Panel principal</a>
+      {% if session['rol'] == 'Visualizador de Control de Gestión' %}
+        <a href="{{ url_for('control.consulta') }}">Consulta de actividades</a>
+      {% else %}
+        <a href="{{ url_for('auth.panel') }}">Panel principal</a>
+      {% endif %}
       <a href="{{ url_for('perfil.mi_perfil') }}">Mi perfil</a>
       {% if session['rol'] in ['Gestor', 'Administrador'] %}
         <a href="{{ url_for('convenios.instituciones') }}">Instituciones</a>

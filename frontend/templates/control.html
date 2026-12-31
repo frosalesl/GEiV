@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Actividades de apoyo a la gestión asistencial</h1>
+  <p>Consulta de solo lectura</p>
+  <form method="get" class="formulario">
+    <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ anio }}"></label>
+    <button>Filtrar</button>
+  </form>
+
+  <div class="tarjetas">
+    <div class="tarjeta">Total de actividades<strong>{{ actividades | length }}</strong></div>
+    <div class="tarjeta">Ejecutadas<strong>{{ ejecutadas }}</strong>de {{ meta }} obligatorias</div>
+  </div>
+
+  <div class="tabla">
+    <table>
+      <tr><th>Actividad</th><th>Mes</th><th>Estado</th><th>N° de oficio</th><th>Fecha del oficio</th></tr>
+      {% for a in actividades %}
+      <tr>
+        <td>{{ a.nombre_actividad }}</td>
+        <td>{{ a.mes_programado }}</td>
+        <td>{{ a.estado }}</td>
+        <td>{{ a.numero_oficio or '-' }}</td>
+        <td>{{ a.fecha_oficio.strftime('%d-%m-%Y') if a.fecha_oficio else '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No hay actividades de apoyo para ese año.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}
