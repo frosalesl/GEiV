@@ -82,3 +82,21 @@ def guardar():
 
     flash("Cuenta guardada.", "ok")
     return redirect(url_for("admin.usuarios"))
+
+@admin.get("/historial")
+@requiere_rol("Administrador")
+def historial():
+    entidades = ["usuarios", "instituciones", "convenios", "actividades"]
+    entidad = request.args.get("entidad", "")
+    sql = ("SELECT h.fecha_hora, u.nombre_usuario, h.accion, h.entidad_afectada, "
+           "h.descripcion FROM historial_cambios h "
+           "JOIN usuarios u ON u.id_usuario = h.id_usuario")
+    datos = []
+    if entidad in entidades:
+        sql += " WHERE h.entidad_afectada = %s"
+        datos.append(entidad)
+    with get_connection() as con, con.cursor() as cur:
+        cur.execute(sql + " ORDER BY h.fecha_hora DESC, h.id_historial DESC LIMIT 200", datos)
+        registros = cur.fetchall()
+    return render_template("historial.html", registros=registros,
+                           entidades=entidades, entidad=entidad)

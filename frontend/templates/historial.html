@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Registro de cambios</h1>
+  <p>Últimos 200 registros.</p>
+  <form method="get" class="formulario">
+    <label>Sección
+      <select name="entidad">
+        <option value="">Todas</option>
+        {% for e in entidades %}
+        <option {% if entidad == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button>Filtrar</button>
+  </form>
+
+  <div class="tabla">
+    <table>
+      <tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Sección</th><th>Detalle</th></tr>
+      {% for r in registros %}
+      <tr>
+        <td>{{ r.fecha_hora.strftime('%d-%m-%Y %H:%M') }}</td>
+        <td>{{ r.nombre_usuario }}</td>
+        <td>{{ r.accion }}</td>
+        <td>{{ r.entidad_afectada }}</td>
+        <td>{{ r.descripcion }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Sin registros.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}
