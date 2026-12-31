@@ -1,8 +1,11 @@
+import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask, render_template
 
+from .blueprints.auth import auth
 from .db import get_connection
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -15,6 +18,9 @@ def create_app():
         template_folder=str(FRONTEND / "templates"),
         static_folder=str(FRONTEND / "static"),
     )
+    app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+    app.register_blueprint(auth)
 
     @app.get("/")
     def inicio():

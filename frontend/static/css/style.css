@@ -12,3 +12,7 @@ main {
   background: #fff;
   text-align: center;
 }
+
+.error {
+  color: #b00020;
+}
