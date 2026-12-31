@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block contenido %}
+  <h1>Convenios</h1>
+
+  {% if session['rol'] in ['Gestor', 'Administrador'] %}
+  <details>
+    <summary>Registrar convenio</summary>
+    <p><a href="{{ url_for('convenios.instituciones') }}">Registrar una nueva institución</a></p>
+    <form method="post" class="formulario">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+      <label>Institución
+        <select name="id_institucion" required>
+          <option value="">Seleccione una institución</option>
+          {% for i in instituciones %}
+          <option value="{{ i.id_institucion }}">{{ i.nombre }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Nombre del convenio <input name="nombre_convenio" maxlength="200" required></label>
+      <label>Fecha de firma <input type="date" name="fecha_firma"></label>
+      <label>Fecha de inicio <input type="date" name="fecha_inicio" required></label>
+      <label>Fecha de término <input type="date" name="fecha_termino" required></label>
+      <label>N° de resolución <input name="numero_resolucion_aprobacion" maxlength="50" required></label>
+      <label>Fecha de resolución <input type="date" name="fecha_resolucion_aprobacion" required></label>
+      <button>Guardar</button>
+    </form>
+  </details>
+  {% endif %}
+
+  <h2>Consultar convenios</h2>
+  <form method="get" class="formulario">
+    <label>Institución
+      <select name="institucion">
+        <option value="">Todas</option>
+        {% for i in instituciones %}
+        <option value="{{ i.id_institucion }}" {% if filtros.institucion == i.id_institucion %}selected{% endif %}>{{ i.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for e in estados %}
+        <option {% if filtros.estado == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ filtros.anio or '' }}"></label>
+    <button>Filtrar</button>
+  </form>
+
+  <div class="tabla">
+    <table>
+      <tr><th>Convenio</th><th>Institución</th><th>Inicio</th><th>Término</th><th>Estado</th></tr>
+      {% for c in convenios %}
+      <tr>
+        <td>{{ c.nombre_convenio }}</td>
+        <td>{{ c.institucion }}</td>
+        <td>{{ c.fecha_inicio.strftime('%d-%m-%Y') }}</td>
+        <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
+        <td>{{ c.estado }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No hay convenios para mostrar.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

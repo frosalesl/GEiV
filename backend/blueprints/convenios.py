@@ -72,3 +72,70 @@ def eliminar_institucion(id_institucion):
     except pymysql.err.IntegrityError:
         flash("No se puede eliminar: tiene convenios asociados.")
     return redirect(url_for("convenios.instituciones"))
+
+def actualizar_estados(cur):
+    cur.execute(
+        "UPDATE convenios SET estado = CASE "
+        "WHEN fecha_termino < CURDATE() THEN 'Vencido' "
+        "WHEN fecha_termino <= CURDATE() + INTERVAL 70 DAY THEN 'Por vencer' "
+        "ELSE 'Vigente' END WHERE estado <> 'Cerrado'")
+
+
+@convenios.get("/convenios")
+@requiere_rol("Gestor", "Administrador", "Visualizador de Subrogancia")
+def lista_convenios():
+    filtros = {
+        "institucion": request.args.get("institucion", type=int),
+        "estado": request.args.get("estado", ""),
+        "anio": request.args.get("anio", type=int),
+    }
+    sql = ("SELECT c.*, i.nombre AS institucion FROM convenios c "
+           "JOIN instituciones i ON i.id_institucion = c.id_institucion WHERE 1 = 1")
+    datos = []
+    if filtros["institucion"]:
+        sql += " AND c.id_institucion = %s"
+        datos.append(filtros["institucion"])
+    if filtros["estado"]:
+        sql += " AND c.estado = %s"
+        datos.append(filtros["estado"])
+    if filtros["anio"]:
+        sql += " AND %s BETWEEN YEAR(c.fecha_inicio) AND YEAR(c.fecha_termino)"
+        datos.append(filtros["anio"])
+    with get_connection() as con, con.cursor() as cur:
+        actualizar_estados(cur)
+        con.commit()
+        cur.execute(sql + " ORDER BY c.fecha_termino", datos)
+        lista = cur.fetchall()
+        cur.execute("SELECT id_institucion, nombre FROM instituciones ORDER BY nombre")
+        opciones = cur.fetchall()
+    return render_template("convenios.html", convenios=lista, instituciones=opciones,
+                           filtros=filtros, estados=["Vigente", "Por vencer", "Vencido", "Cerrado"])
+
+
+@convenios.post("/convenios")
+@requiere_rol("Gestor", "Administrador")
+def guardar_convenio():
+    f = request.form
+    if f.get("token") != session.get("token"):
+        abort(400)
+    campos = ["id_institucion", "nombre_convenio", "fecha_firma", "fecha_inicio", "fecha_termino",
+              "numero_resolucion_aprobacion", "fecha_resolucion_aprobacion"]
+    d = {c: f.get(c, "").strip() or None for c in campos}
+    if not all(d[c] for c in campos if c != "fecha_firma"):
+        flash("Completa los campos obligatorios.")
+    elif d["fecha_termino"] < d["fecha_inicio"]:
+        flash("La fecha de término no puede ser anterior a la de inicio.")
+    else:
+        with get_connection() as con, con.cursor() as cur:
+            cur.execute(
+                f"INSERT INTO convenios ({', '.join(campos)}) VALUES ({', '.join(['%s'] * 7)})",
+                [d[c] for c in campos])
+            nuevo = cur.lastrowid
+            actualizar_estados(cur)
+            cur.execute(
+                "INSERT INTO historial_cambios (id_usuario, accion, entidad_afectada, "
+                "id_registro_afectado, descripcion) VALUES (%s, 'CREAR', 'convenios', %s, %s)",
+                (session["id_usuario"], nuevo, f"Convenio {d['nombre_convenio']}"[:255]))
+            con.commit()
+        flash("Convenio registrado.")
+    return redirect(url_for("convenios.lista_convenios"))

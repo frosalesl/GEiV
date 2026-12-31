@@ -22,6 +22,9 @@
       {% if session['rol'] in ['Gestor', 'Administrador'] %}
         <a href="{{ url_for('convenios.instituciones') }}">Instituciones</a>
       {% endif %}
+      {% if session['rol'] != 'Visualizador de Control de Gestión' %}
+        <a href="{{ url_for('convenios.lista_convenios') }}">Convenios</a>
+      {% endif %}
       {% if session['rol'] == 'Administrador' %}
         <a href="{{ url_for('admin.usuarios') }}">Usuarios y perfiles</a>
       {% endif %}
