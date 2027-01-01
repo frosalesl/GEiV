@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GEiV - Iniciar sesión</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/Cruz GEiV.jpeg') }}">
 </head>
 <body>
   <main>
-    <h1>GEiV</h1>
+    <img src="{{ url_for('static', filename='img/Logo GEiV.jpeg') }}" alt="GEiV" class="logo-login">
+    <h1>Iniciar sesión</h1>
     {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <form method="post">
       <input type="hidden" name="token" value="{{ session['token'] }}">

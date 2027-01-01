@@ -31,6 +31,7 @@
         {% endif %}
         {{ enlace(url_for('convenios.lista_convenios'), 'Convenios') }}
         {{ enlace(url_for('actividades.lista'), 'Actividades') }}
+        {{ enlace(url_for('indicadores.detalle'), 'Indicadores') }}
         {% if session['rol'] == 'Administrador' %}
           {{ enlace(url_for('admin.usuarios'), 'Usuarios y perfiles') }}
           {{ enlace(url_for('admin.historial'), 'Registro de cambios') }}

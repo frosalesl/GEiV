@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GEiV</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/Cruz GEiV.jpeg') }}">
 </head>
-<body>
-  <main>
-    <h1>Bienvenido a GEiV</h1>
-    <p>Gestor de Innovación y Vinculación</p>
+<body class="home-page">
+  <main class="home-card">
+    <img src="{{ url_for('static', filename='img/Logo GEiV.jpeg') }}" alt="GEiV" class="logo-login">
+    <h1>Bienvenido/a al</h1>
+    <h3>Gestor de Innovación y Vinculación</h3>
+    <p><a href="{{ url_for('auth.login') }}" class="boton">Iniciar sesión</a></p>
   </main>
 </body>
 </html>
