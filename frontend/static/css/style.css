@@ -49,3 +49,22 @@ input:disabled {
 .tarjetas { display: flex; flex-wrap: wrap; gap: 1rem; }
 .tarjeta { flex: 1; min-width: 10rem; padding: 1rem; background: #fff; border: 1px solid #ddd; }
 .tarjeta strong { display: block; font-size: 1.8rem; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;      /* sube este valor si lo haces más alto */
+  padding: 10px 20px;
+}
+
+.logo-header,
+header img {
+  height: 64px;          /* prueba 56px–72px */
+  width: auto;
+  max-height: 64px;
+  max-width: 220px;      /* sube el tope horizontal si agrandas mucho */
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}

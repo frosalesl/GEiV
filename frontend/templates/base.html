@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>GEiV</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/Cruz GEiV.jpeg') }}">
 </head>
 <body>
   <header>
-    <strong>GEiV</strong>
+      <img src="{{ url_for('static', filename='img/Logo GEiV.jpeg') }}" alt="GEiV" class="logo-header">
     <span>{{ session['nombre'] }} · {{ session['rol'] }}</span>
     <form method="post" action="{{ url_for('auth.salir') }}">
       <input type="hidden" name="token" value="{{ session['token'] }}">
