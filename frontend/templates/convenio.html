@@ -1,39 +1,120 @@
 {% extends "base.html" %}
 {% block contenido %}
-  <p><a href="{{ url_for('convenios.lista_convenios') }}">Volver a convenios</a></p>
-  <h1>{{ c.nombre_convenio }}</h1>
-  <p>{{ c.institucion }} · Estado: <strong>{{ c.estado }}</strong></p>
-  <p>Vigencia: {{ c.fecha_inicio.strftime('%d-%m-%Y') }} a {{ c.fecha_termino.strftime('%d-%m-%Y') }}</p>
-  <p>Resolución N° {{ c.numero_resolucion_aprobacion }} del {{ c.fecha_resolucion_aprobacion.strftime('%d-%m-%Y') }}</p>
+  <h1>Convenios</h1>
 
-  {% if session['rol'] in ['Gestor', 'Administrador'] and c.estado != 'Cerrado' %}
+  <div class="tabs-convenios" role="navigation" aria-label="Navegación de convenios">
+    <a href="{{ url_for('convenios.lista_convenios') }}" class="boton">Volver a convenios</a>
+    <a href="{{ url_for('convenios.lista_convenios') }}#tab-registrar" class="boton-secundario">Registrar convenio</a>
+  </div>
+
+  <h2 class="titulo-convenio">Detalle del convenio</h2>
+
+  <div class="ficha-convenio">
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Nombre del convenio</span>
+      <strong class="ficha-valor">{{ c.nombre_convenio }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Institución</span>
+      <strong class="ficha-valor">{{ c.institucion }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Estado</span>
+      <span class="badge-estado estado-{{ c.estado | lower | replace(' ', '-') }}">{{ c.estado }}</span>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Vigencia</span>
+      <strong class="ficha-valor">
+        {{ c.fecha_inicio.strftime('%d-%m-%Y') }} a {{ c.fecha_termino.strftime('%d-%m-%Y') }}
+      </strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Resolución aprobatoria</span>
+      <strong class="ficha-valor">
+        {% if c.numero_resolucion_aprobacion %}
+          N° {{ c.numero_resolucion_aprobacion }}
+          {% if c.fecha_resolucion_aprobacion %}
+          del {{ c.fecha_resolucion_aprobacion.strftime('%d-%m-%Y') }}
+          {% endif %}
+        {% else %}
+          -
+        {% endif %}
+      </strong>
+    </div>
+  </div>
+
   <h2>Actualizar, renovar o cerrar</h2>
-  <form method="post" class="formulario" onsubmit="return confirm('¿Guardar este cambio?')">
-    <input type="hidden" name="token" value="{{ session['token'] }}">
-    <label>Tipo de actualización
-      <select name="tipo_actualizacion">
-        {% for t in tipos %}<option>{{ t }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>Nombre del convenio (solo modificación) <input name="nombre_convenio" maxlength="200" value="{{ c.nombre_convenio }}"></label>
-    <label>Nueva fecha de inicio (opcional) <input type="date" name="nueva_fecha_inicio"></label>
-    <label>Nueva fecha de término <input type="date" name="nueva_fecha_termino"></label>
-    <label>N° de resolución <input name="numero_resolucion" maxlength="50" required></label>
-    <label>Fecha de resolución <input type="date" name="fecha_resolucion" required></label>
-    <label>Observaciones <textarea name="observaciones" rows="3"></textarea></label>
-    <button>Guardar</button>
-  </form>
+  {% if c.estado != 'Cerrado' %}
+    <form method="post" action="{{ url_for('convenios.actualizar_convenio', id_convenio=c.id_convenio) }}"
+          class="formulario formulario-2col" id="form-actualizar-convenio">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+
+      <label>Tipo de actualización
+        <select name="tipo_actualizacion" id="tipo_actualizacion" required>
+          {% for t in tipos %}
+            <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Nombre del convenio (solo modificación)
+        <input id="nombre_convenio" name="nombre_convenio" maxlength="200" value="{{ c.nombre_convenio }}">
+      </label>
+
+      <label id="label_nueva_fecha_inicio">Nueva fecha de inicio (opcional)
+        <input id="nueva_fecha_inicio" type="date" name="nueva_fecha_inicio">
+      </label>
+
+      <label id="label_nueva_fecha_termino">Nueva fecha de término
+        <input id="nueva_fecha_termino" type="date" name="nueva_fecha_termino">
+      </label>
+
+      <label>N° de resolución
+        <input name="numero_resolucion" maxlength="80" required>
+      </label>
+
+      <label>Fecha de resolución
+        <input type="date" name="fecha_resolucion" required>
+      </label>
+
+      <label class="campo-completo">Observaciones
+        <textarea name="observaciones" rows="3"></textarea>
+      </label>
+
+      <div class="acciones-form campo-completo">
+        <button type="submit">Guardar</button>
+        <button type="reset" class="boton-secundario">Cancelar</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="aviso">Este convenio está cerrado y no admite nuevas actualizaciones.</p>
   {% endif %}
 
   <h2>Historial de actualizaciones</h2>
   <div class="tabla">
     <table>
-      <tr><th>Fecha</th><th>Tipo</th><th>Nuevo término</th><th>Resolución</th><th>Observaciones</th></tr>
+      <tr>
+        <th>Fecha</th>
+        <th>Tipo</th>
+        <th>Nuevo término</th>
+        <th>Resolución</th>
+        <th>Observaciones</th>
+      </tr>
       {% for h in historial %}
       <tr>
-        <td>{{ h.fecha_registro.strftime('%d-%m-%Y') }}</td>
+        <td>{{ h.fecha_registro.strftime('%d-%m-%Y') if h.fecha_registro else '-' }}</td>
         <td>{{ h.tipo_actualizacion }}</td>
-        <td>{{ h.nueva_fecha_termino.strftime('%d-%m-%Y') if h.nueva_fecha_termino else '-' }}</td>
+        <td>
+          {% if h.tipo_actualizacion in ('Cierre por vencimiento', 'Término anticipado') %}
+            No aplica
+          {% else %}
+            {{ h.nueva_fecha_termino.strftime('%d-%m-%Y') if h.nueva_fecha_termino else 'Sin cambios' }}
+          {% endif %}
+        </td>
         <td>N° {{ h.numero_resolucion }}</td>
         <td>{{ h.observaciones or '-' }}</td>
       </tr>
@@ -42,4 +123,53 @@
       {% endfor %}
     </table>
   </div>
+
+  {% if c.estado != 'Cerrado' %}
+  <script>
+    (function () {
+      const tipoEl = document.getElementById("tipo_actualizacion");
+      const nombreEl = document.getElementById("nombre_convenio");
+      const inicioEl = document.getElementById("nueva_fecha_inicio");
+      const terminoEl = document.getElementById("nueva_fecha_termino");
+      const labelInicioEl = document.getElementById("label_nueva_fecha_inicio");
+      const labelTerminoEl = document.getElementById("label_nueva_fecha_termino");
+      const formEl = document.getElementById("form-actualizar-convenio");
+      if (!tipoEl || !formEl) return;
+
+      const nombreOriginal = {{ c.nombre_convenio | tojson }};
+
+      function aplicarReglas() {
+        const tipo = tipoEl.value;
+        const esMod = tipo === "Modificación";
+        const esRenov = tipo === "Renovación";
+        const esCierre = tipo === "Cierre por vencimiento" || tipo === "Término anticipado";
+
+        nombreEl.disabled = !esMod;
+        if (!esMod) nombreEl.value = nombreOriginal;
+
+        inicioEl.disabled = esCierre;
+        inicioEl.required = esRenov;
+        if (labelInicioEl && labelInicioEl.firstChild) {
+          labelInicioEl.firstChild.textContent = esRenov
+            ? "Nueva fecha de inicio "
+            : "Nueva fecha de inicio (opcional) ";
+        }
+        if (esCierre) inicioEl.value = "";
+
+        terminoEl.disabled = esCierre;
+        terminoEl.required = esRenov;
+        if (labelTerminoEl && labelTerminoEl.firstChild) {
+          labelTerminoEl.firstChild.textContent = esRenov
+            ? "Nueva fecha de término "
+            : "Nueva fecha de término ";
+        }
+        if (esCierre) terminoEl.value = "";
+      }
+
+      tipoEl.addEventListener("change", aplicarReglas);
+      formEl.addEventListener("reset", () => setTimeout(aplicarReglas, 0));
+      aplicarReglas();
+    })();
+  </script>
+  {% endif %}
 {% endblock %}

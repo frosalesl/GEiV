@@ -16,9 +16,12 @@ def datos_panel():
         conteo = {f["estado"]: f["total"] for f in cur.fetchall()}
 
         cur.execute(
-            "SELECT id_convenio, nombre_convenio, fecha_termino, "
-            "DATEDIFF(fecha_termino, CURDATE()) AS dias FROM convenios "
-            "WHERE estado = 'Por vencer' ORDER BY fecha_termino")
+            "SELECT c.id_convenio, c.nombre_convenio, i.nombre AS institucion, "
+            "c.fecha_termino, DATEDIFF(c.fecha_termino, CURDATE()) AS dias "
+            "FROM convenios c "
+            "LEFT JOIN instituciones i ON i.id_institucion = c.id_institucion "
+            "WHERE c.estado = 'Por vencer' ORDER BY c.fecha_termino"
+        )
         por_vencer = cur.fetchall()
 
         cur.execute(
@@ -32,17 +35,21 @@ def datos_panel():
             "WHERE (a.estado = 'Programada' AND (a.anio < %s OR (a.anio = %s AND a.mes_programado <= %s))) "
             "OR (a.estado = 'Ejecutada' AND o.id_oficio IS NULL) "
             "ORDER BY a.anio, a.mes_programado",
-            (hoy.year, hoy.month, hoy.year, hoy.year, hoy.month))
+            (hoy.year, hoy.month, hoy.year, hoy.year, hoy.month),
+        )
         alertas = cur.fetchall()
 
         cur.execute(
             "SELECT COUNT(*) AS total FROM actividades "
             "WHERE anio = %s AND estado = 'Ejecutada' AND apoyo_gestion_asistencial = 1",
-            (hoy.year,))
+            (hoy.year,),
+        )
         ejecutadas = cur.fetchone()["total"]
         cur.execute(
             "SELECT estado, COUNT(*) AS total FROM actividades "
-            "WHERE anio = %s GROUP BY estado", (hoy.year,))
+            "WHERE anio = %s GROUP BY estado",
+            (hoy.year,),
+        )
         por_estado = {f["estado"]: f["total"] for f in cur.fetchall()}
 
     cumplimiento = min(ejecutadas / META_ANUAL, 1) * 100

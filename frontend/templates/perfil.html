@@ -1,15 +1,43 @@
 {% extends "base.html" %}
 {% block contenido %}
   <h1>Mi perfil</h1>
-  <p>Usuario: {{ u.nombre_usuario }} · Perfil: {{ session['rol'] }}</p>
-  <form method="post" class="formulario">
+
+  <div class="ficha-convenio">
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Usuario</span>
+      <strong class="ficha-valor">{{ u.nombre_usuario }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Perfil</span>
+      <div class="ficha-valor">
+        <span class="badge-estado">{{ session['rol'] }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" class="formulario formulario-2col">
     <input type="hidden" name="token" value="{{ session['token'] }}">
-    <label>Nombre <input name="nombre" maxlength="100" required value="{{ u.nombre }}"></label>
-    <label>Correo electrónico <input type="email" name="correo" maxlength="100" required value="{{ u.correo }}"></label>
+    <label>Nombre
+      <input name="nombre" maxlength="100" required value="{{ u.nombre }}">
+    </label>
+    <label>Correo electrónico
+      <input type="email" name="correo" maxlength="100" required value="{{ u.correo }}">
+    </label>
+
     <h2>Cambiar contraseña (opcional)</h2>
-    <label>Contraseña actual <input type="password" name="actual" autocomplete="current-password"></label>
-    <label>Nueva contraseña <input type="password" name="nueva" minlength="8" autocomplete="new-password"></label>
-    <label>Repetir nueva contraseña <input type="password" name="repetir" autocomplete="new-password"></label>
-    <button>Guardar</button>
+    <label>Contraseña actual
+      <input type="password" name="actual" autocomplete="current-password">
+    </label>
+    <label>Nueva contraseña
+      <input type="password" name="nueva" minlength="8" autocomplete="new-password">
+    </label>
+    <label class="campo-completo">Repetir nueva contraseña
+      <input type="password" name="repetir" autocomplete="new-password">
+    </label>
+
+    <div class="acciones-form campo-completo">
+      <button type="submit">Guardar</button>
+    </div>
   </form>
 {% endblock %}

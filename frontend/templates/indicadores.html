@@ -3,7 +3,7 @@
   <h1>Indicadores de cumplimiento</h1>
   <form method="get" class="formulario">
     <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ anio }}"></label>
-    <button>Filtrar</button>
+    <button type="submit">Filtrar</button>
   </form>
 
   <div class="tarjetas">
@@ -13,26 +13,56 @@
     <div class="tarjeta">Pendientes o no ejecutadas<strong>{{ resumen.pendientes }}</strong></div>
   </div>
 
-  <p><strong>Actividades de apoyo a la gestión asistencial ejecutadas: {{ ejecutadas }} de {{ meta }} obligatorias</strong></p>
-  <p>Cumplimiento del indicador anual: {{ cumplimiento }} %</p>
-  <progress max="100" value="{{ avance }}">{{ cumplimiento }} %</progress>
+  <h2>Actividades de apoyo a la gestión asistencial</h2>
+  {% set pct = (cumplimiento or 0) | float %}
+  {% set pct_barra = (avance if avance is defined else pct) | float %}
+  {% set pct_barra = 0 if pct_barra < 0 else (100 if pct_barra > 100 else pct_barra) %}
+  <div class="caja-indicador">
+    <p class="indicador-texto">
+      <strong>Ejecutadas: {{ ejecutadas }} de {{ meta }} obligatorias</strong>
+    </p>
+    <div
+      class="barra-indicador"
+      role="progressbar"
+      aria-label="Cumplimiento del indicador anual"
+      aria-valuenow="{{ '%.1f' | format(pct_barra) }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <div class="barra-indicador-relleno" style="width: {{ '%.2f' | format(pct_barra) }}%;"></div>
+      <span class="barra-indicador-texto {% if pct_barra >= 50 %}sobre-relleno{% endif %}">
+        {{ cumplimiento }} %
+      </span>
+    </div>
+  </div>
 
   <h2>Detalle mensual de todas las actividades programadas</h2>
   <div class="tabla">
     <table>
-      <tr><th>Mes</th><th>Programadas</th><th>Ejecutadas con verificador</th><th>Sin verificador</th><th>Pendientes o no ejecutadas</th><th>Cumplimiento</th></tr>
-      {% for m in meses %}
-      <tr>
-        <td>{{ m.nombre }}</td>
-        <td>{{ m.total }}</td>
-        <td>{{ m.con }}</td>
-        <td>{{ m.sin }}</td>
-        <td>{{ m.pendientes }}</td>
-        <td>{{ m.porcentaje }} %</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="6">No hay actividades para ese año.</td></tr>
-      {% endfor %}
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Programadas</th>
+          <th>Ejecutadas con verificador</th>
+          <th>Sin verificador</th>
+          <th>Pendientes o no ejecutadas</th>
+          <th>Cumplimiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in meses %}
+        <tr>
+          <td>{{ m.nombre }}</td>
+          <td>{{ m.total }}</td>
+          <td>{{ m.con }}</td>
+          <td>{{ m.sin }}</td>
+          <td>{{ m.pendientes }}</td>
+          <td>{{ m.porcentaje }} %</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No hay actividades para ese año.</td></tr>
+        {% endfor %}
+      </tbody>
     </table>
   </div>
 {% endblock %}

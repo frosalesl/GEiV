@@ -1,64 +1,175 @@
 {% extends "base.html" %}
 {% block contenido %}
-  <p><a href="{{ url_for('actividades.lista', anio=a.anio) }}">Volver a actividades</a></p>
-  <h1>{{ a.nombre_actividad }}</h1>
-  <p>{{ a.nombre_convenio }} · {{ meses[a.mes_programado - 1] }} {{ a.anio }} · Estado: <strong>{{ a.estado }}</strong></p>
-  <p>Resolución que autoriza: {{ a.numero_resolucion_autorizacion or 'Pendiente' }}</p>
-  {% if a.numero_resolucion_cierre %}<p>Resolución de cierre: N° {{ a.numero_resolucion_cierre }}</p>{% endif %}
-  {% if a.fecha_ejecucion %}<p>Fecha de ejecución: {{ a.fecha_ejecucion.strftime('%d-%m-%Y') }}</p>{% endif %}
-  {% if a.estado == 'Ejecutada' %}
-    <p>Oficio: {% if oficio %}N° {{ oficio.numero_oficio }} del {{ oficio.fecha_oficio.strftime('%d-%m-%Y') }}{% else %}<strong>sin verificador</strong>{% endif %}</p>
-  {% endif %}
+  <p><a href="{{ url_for('actividades.lista', anio=a.anio) }}" class="boton-secundario">Volver a actividades</a></p>
+
+  <h2 class="titulo-convenio">Actividad</h2>
+  <div class="ficha-convenio">
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Nombre de la actividad</span>
+      <strong class="ficha-valor">{{ a.nombre_actividad }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Convenio</span>
+      <strong class="ficha-valor">{{ a.nombre_convenio }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Institución</span>
+      <strong class="ficha-valor">{{ a.nombre_institucion or 'No informada' }}</strong>
+    </div>
+  </div>
+
+  <h2>Programación y resoluciones</h2>
+  <div class="ficha-convenio">
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Período programado</span>
+      <strong class="ficha-valor">{{ meses[a.mes_programado - 1] }} {{ a.anio }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Estado</span>
+      <div class="ficha-valor">
+        {% set clase_estado = 'estado-cerrado' if a.estado == 'No ejecutada' else '' %}
+        <span class="badge-estado {{ clase_estado }}">{{ a.estado }}</span>
+      </div>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Apoyo a la gestión asistencial</span>
+      <strong class="ficha-valor">{{ 'Sí' if a.apoyo_gestion_asistencial else 'No' }}</strong>
+    </div>
+
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Resolución que autoriza</span>
+      <strong class="ficha-valor">
+        {{ a.numero_resolucion_autorizacion or 'Pendiente' }}
+        {% if a.fecha_resolucion_autorizacion %}
+          ({{ a.fecha_resolucion_autorizacion.strftime('%d-%m-%Y') }})
+        {% endif %}
+      </strong>
+    </div>
+
+    {% if a.numero_resolucion_cierre %}
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Resolución de cierre</span>
+      <strong class="ficha-valor">
+        N° {{ a.numero_resolucion_cierre }}
+        {% if a.fecha_resolucion_cierre %}
+          ({{ a.fecha_resolucion_cierre.strftime('%d-%m-%Y') }})
+        {% endif %}
+      </strong>
+    </div>
+    {% endif %}
+
+    {% if a.fecha_ejecucion %}
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Fecha de ejecución</span>
+      <strong class="ficha-valor">{{ a.fecha_ejecucion.strftime('%d-%m-%Y') }}</strong>
+    </div>
+    {% endif %}
+
+    {% if a.estado == 'Ejecutada' and a.apoyo_gestion_asistencial %}
+    <div class="ficha-item">
+      <span class="ficha-etiqueta">Oficio en apoyo a la gestión asistencial</span>
+      <strong class="ficha-valor">
+        {% if oficio %}
+          N° {{ oficio.numero_oficio }} del {{ oficio.fecha_oficio.strftime('%d-%m-%Y') }}
+        {% else %}
+          Sin verificador
+        {% endif %}
+      </strong>
+    </div>
+    {% endif %}
+  </div>
 
   {% set edita = session['rol'] in ['Gestor', 'Administrador'] %}
   {% if edita and a.estado == 'Programada' %}
-  <h2>Resolución que autoriza</h2>
-  <form method="post" class="formulario">
-    <input type="hidden" name="token" value="{{ session['token'] }}">
-    <input type="hidden" name="accion" value="autorizar">
-    <label>N° de resolución <input name="numero" maxlength="50" required value="{{ a.numero_resolucion_autorizacion or '' }}"></label>
-    <label>Fecha <input type="date" name="fecha" required value="{{ a.fecha_resolucion_autorizacion or '' }}"></label>
-    <button>Guardar</button>
-  </form>
-
-  <h2>Cerrar actividad</h2>
-  <form method="post" class="formulario" id="cierre" onsubmit="return confirm('¿Cerrar la actividad?')">
-    <input type="hidden" name="token" value="{{ session['token'] }}">
-    <input type="hidden" name="accion" value="cerrar">
-    <label>Estado
-      <select name="estado" required>
-        <option value="">Seleccionar</option>
-        <option>Ejecutada</option>
-        <option>No ejecutada</option>
-      </select>
-    </label>
-    <label>Fecha de ejecución <input type="date" name="fecha_ejecucion" class="solo-ejecutada" required disabled></label>
-    <label>N° de resolución de cierre <input name="numero" maxlength="50" required></label>
-    <label>Fecha de la resolución <input type="date" name="fecha" required></label>
-    <label>N° de oficio de agradecimiento (opcional) <input name="numero_oficio" maxlength="50" class="solo-ejecutada" disabled></label>
-    <label>Fecha del oficio <input type="date" name="fecha_oficio" class="solo-ejecutada" disabled></label>
-    <button>Cerrar</button>
-  </form>
-  <script>
-    const cierre = document.getElementById("cierre");
-    cierre.estado.addEventListener("change", () => {
-      const bloquear = cierre.estado.value !== "Ejecutada";
-      cierre.querySelectorAll(".solo-ejecutada").forEach((campo) => {
-        campo.disabled = bloquear;
-        if (bloquear) campo.value = "";
-      });
-    });
-  </script>
+    {% if not a.numero_resolucion_autorizacion %}
+    <h2>Resolución que autoriza</h2>
+    <form method="post" class="formulario formulario-2col">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+      <input type="hidden" name="accion" value="autorizar">
+      <label>N° de resolución
+        <input name="numero" maxlength="50" required value="{{ a.numero_resolucion_autorizacion or '' }}">
+      </label>
+      <label>Fecha
+        <input type="date" name="fecha" required value="{{ a.fecha_resolucion_autorizacion or '' }}">
+      </label>
+      <div class="acciones-form campo-completo">
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
     {% endif %}
-    {% if edita and a.estado == 'Ejecutada' %}
 
-  <h2>Oficio de agradecimiento</h2>
-  <form method="post" class="formulario">
+    <h2>Cerrar actividad</h2>
+    <form method="post" class="formulario formulario-2col" id="cierre" onsubmit="return confirm('¿Cerrar la actividad?')">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+      <input type="hidden" name="accion" value="cerrar">
+      <label>Estado
+        <select name="estado" required>
+          <option value="">Seleccionar</option>
+          <option value="Ejecutada">Ejecutada</option>
+          <option value="No ejecutada">No ejecutada</option>
+        </select>
+      </label>
+      <label>Fecha de ejecución
+        <input type="date" name="fecha_ejecucion" class="solo-ejecutada" required disabled>
+      </label>
+      <label>N° de resolución de cierre
+        <input name="numero" maxlength="50" required>
+      </label>
+      <label>Fecha de la resolución
+        <input type="date" name="fecha" required>
+      </label>
+      <label>N° de oficio de agradecimiento en apoyo a la gestión asistencial
+        <input name="numero_oficio" maxlength="50" class="solo-apoyo" disabled>
+      </label>
+      <label>Fecha del oficio en apoyo a la gestión asistencial
+        <input type="date" name="fecha_oficio" class="solo-apoyo" disabled>
+      </label>
+      <div class="acciones-form campo-completo">
+        <button type="submit">Cerrar</button>
+      </div>
+    </form>
+    <script>
+      const cierre = document.getElementById("cierre");
+      const tieneApoyo = {{ 'true' if a.apoyo_gestion_asistencial else 'false' }};
+
+      function actualizarCamposCierre() {
+        const esEjecutada = cierre.estado.value === "Ejecutada";
+
+        cierre.querySelectorAll(".solo-ejecutada").forEach((campo) => {
+          campo.disabled = !esEjecutada;
+          if (!esEjecutada) campo.value = "";
+        });
+
+        const habilitarOficio = esEjecutada && tieneApoyo;
+        cierre.querySelectorAll(".solo-apoyo").forEach((campo) => {
+          campo.disabled = !habilitarOficio;
+          if (!habilitarOficio) campo.value = "";
+        });
+      }
+
+      cierre.estado.addEventListener("change", actualizarCamposCierre);
+      actualizarCamposCierre();
+    </script>
+  {% endif %}
+
+  {% if edita and a.estado == 'Ejecutada' and a.apoyo_gestion_asistencial %}
+  <h2>Oficio de agradecimiento en apoyo a la gestión asistencial</h2>
+  <form method="post" class="formulario formulario-2col">
     <input type="hidden" name="token" value="{{ session['token'] }}">
     <input type="hidden" name="accion" value="oficio">
-    <label>N° de oficio <input name="numero" maxlength="50" required value="{{ oficio.numero_oficio if oficio else '' }}"></label>
-    <label>Fecha del oficio <input type="date" name="fecha" required value="{{ oficio.fecha_oficio if oficio else '' }}"></label>
-    <button>Guardar oficio</button>
+    <label>N° de oficio
+      <input name="numero" maxlength="50" required value="{{ oficio.numero_oficio if oficio else '' }}">
+    </label>
+    <label>Fecha del oficio
+      <input type="date" name="fecha" required value="{{ oficio.fecha_oficio if oficio else '' }}">
+    </label>
+    <div class="acciones-form campo-completo">
+      <button type="submit">Guardar oficio</button>
+    </div>
   </form>
   {% endif %}
 {% endblock %}

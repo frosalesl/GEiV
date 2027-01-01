@@ -5,32 +5,76 @@
     <p>Bienvenido, {{ session['nombre'] }}.</p>
   {% else %}
   <div class="tarjetas">
-    <div class="tarjeta">Convenios vigentes<strong>{{ conteo.get('Vigente', 0) }}</strong></div>
-    <div class="tarjeta">Por vencer (70 días)<strong>{{ conteo.get('Por vencer', 0) }}</strong></div>
-    <div class="tarjeta">Convenios vencidos<strong>{{ conteo.get('Vencido', 0) }}</strong></div>
-    <div class="tarjeta">Cumplimiento {{ anio }}<strong>{{ cumplimiento }} %</strong>{{ ejecutadas }} de {{ meta }} obligatorias</div>
+    <div class="tarjeta">
+      <span>Convenios vigentes</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ conteo.get('Vigente', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <span>Por vencer (70 días)</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ conteo.get('Por vencer', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <span>Convenios vencidos</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ conteo.get('Vencido', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta tarjeta-vacia" aria-hidden="true"></div>
   </div>
 
   <h2>Actividades {{ anio }} por estado</h2>
   <div class="tarjetas">
-    {% for e in ['Programada', 'Ejecutada', 'No ejecutada'] %}
-    <div class="tarjeta">{{ e }}<strong>{{ por_estado.get(e, 0) }}</strong></div>
-    {% endfor %}
+    <div class="tarjeta">
+      <span>Programadas</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ por_estado.get('Programada', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <span>Ejecutadas</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ por_estado.get('Ejecutada', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <span>No ejecutadas</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ por_estado.get('No ejecutada', 0) }}</strong>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <span>Apoyo a la Gestión Asistencial</span>
+      <div class="tarjeta-metrica">
+        <strong>{{ cumplimiento }} %</strong>
+        <small>{{ ejecutadas }} de {{ meta }} obligatorias</small>
+      </div>
+    </div>
   </div>
-  
+
   <h2>Alertas de vencimiento de convenios</h2>
   <div class="tabla">
     <table>
-      <tr><th>Convenio</th><th>Vence</th><th>Días restantes</th><th>Acción</th></tr>
+      <tr>
+        <th>Convenio</th>
+        <th>Institución</th>
+        <th>Vence</th>
+        <th>Días restantes</th>
+        <th>Acción</th>
+      </tr>
       {% for c in por_vencer %}
       <tr>
         <td>{{ c.nombre_convenio }}</td>
+        <td>{{ c.nombre_institucion or c.institucion or '-' }}</td>
         <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
         <td>{{ c.dias }}</td>
         <td><a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a></td>
       </tr>
       {% else %}
-      <tr><td colspan="4">Sin convenios por vencer.</td></tr>
+      <tr><td colspan="5">Sin convenios por vencer.</td></tr>
       {% endfor %}
     </table>
   </div>
@@ -38,7 +82,13 @@
   <h2>Alertas de actividades</h2>
   <div class="tabla">
     <table>
-      <tr><th>Actividad</th><th>Convenio</th><th>Mes</th><th>Situación</th><th>Acción</th></tr>
+      <tr>
+        <th>Actividad</th>
+        <th>Convenio</th>
+        <th>Mes</th>
+        <th>Situación</th>
+        <th>Acción</th>
+      </tr>
       {% for a in alertas %}
       <tr>
         <td>{{ a.nombre_actividad }}</td>

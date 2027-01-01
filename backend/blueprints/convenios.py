@@ -55,6 +55,7 @@ def guardar_institucion():
     flash("Institución guardada.", "ok")
     return redirect(url_for("convenios.instituciones"))
 
+
 @convenios.post("/instituciones/<int:id_institucion>/eliminar")
 @requiere_rol("Gestor", "Administrador")
 def eliminar_institucion(id_institucion):
@@ -72,6 +73,7 @@ def eliminar_institucion(id_institucion):
     except pymysql.err.IntegrityError:
         flash("No se puede eliminar: tiene convenios asociados.")
     return redirect(url_for("convenios.instituciones"))
+
 
 def actualizar_estados(cur):
     cur.execute(
@@ -106,7 +108,10 @@ def lista_convenios():
         con.commit()
         cur.execute(sql + " ORDER BY c.fecha_termino", datos)
         lista = cur.fetchall()
-        cur.execute("SELECT id_institucion, nombre FROM instituciones ORDER BY nombre")
+        cur.execute(
+            "SELECT id_institucion, nombre, nombre_contacto, correo_contacto, telefono_contacto "
+            "FROM instituciones ORDER BY nombre"
+        )
         opciones = cur.fetchall()
     return render_template("convenios.html", convenios=lista, instituciones=opciones,
                            filtros=filtros, estados=["Vigente", "Por vencer", "Vencido", "Cerrado"])
@@ -126,11 +131,19 @@ def guardar_convenio():
     elif d["fecha_termino"] < d["fecha_inicio"]:
         flash("La fecha de término no puede ser anterior a la de inicio.")
     else:
+        c_nombre = f.get("contraparte_nombre", "").strip()
+        c_correo = f.get("contraparte_correo", "").strip()
+        c_fono = f.get("contraparte_telefono", "").strip() or None
         with get_connection() as con, con.cursor() as cur:
             cur.execute(
                 f"INSERT INTO convenios ({', '.join(campos)}) VALUES ({', '.join(['%s'] * 7)})",
                 [d[c] for c in campos])
             nuevo = cur.lastrowid
+            if c_nombre and c_correo:
+                cur.execute(
+                    "UPDATE instituciones SET nombre_contacto=%s, correo_contacto=%s, "
+                    "telefono_contacto=%s WHERE id_institucion=%s",
+                    (c_nombre, c_correo, c_fono, d["id_institucion"]))
             actualizar_estados(cur)
             cur.execute(
                 "INSERT INTO historial_cambios (id_usuario, accion, entidad_afectada, "
@@ -139,6 +152,7 @@ def guardar_convenio():
             con.commit()
         flash("Convenio registrado.", "ok")
     return redirect(url_for("convenios.lista_convenios"))
+
 
 TIPOS_CAMBIO = ["Modificación", "Renovación", "Cierre por vencimiento", "Término anticipado"]
 
@@ -177,8 +191,10 @@ def actualizar_convenio(id_convenio):
     if tipo not in TIPOS_CAMBIO or not (numero and fecha):
         flash("Indica el tipo, el número y la fecha de la resolución.")
         return volver
-    if tipo != "Modificación" and not termino:
-        flash("Indica la fecha de término.")
+
+    cierre = tipo in ("Cierre por vencimiento", "Término anticipado")
+    if tipo == "Renovación" and (not inicio or not termino):
+        flash("Indica la nueva fecha de inicio y de término para la renovación.")
         return volver
 
     with get_connection() as con, con.cursor() as cur:
@@ -187,17 +203,30 @@ def actualizar_convenio(id_convenio):
         if not c or c["estado"] == "Cerrado":
             flash("El convenio no existe o ya está cerrado.")
             return volver
-        cierre = tipo in ("Cierre por vencimiento", "Término anticipado")
-        nuevo_inicio = str(c["fecha_inicio"])
-        if tipo == "Modificación" and inicio:
-            nuevo_inicio = inicio
-        nuevo_termino = termino or str(c["fecha_termino"])
-        if nuevo_termino < nuevo_inicio:
-            flash("La fecha de término no puede ser anterior a la de inicio.")
-            return volver
-        if tipo == "Renovación" and nuevo_termino <= str(c["fecha_termino"]):
-            flash("La renovación debe extender la fecha de término.")
-            return volver
+
+        if cierre:
+            inicio = None
+            termino = None
+            nuevo_inicio = str(c["fecha_inicio"])
+            nuevo_termino = str(c["fecha_termino"])
+            nuevo_nombre = c["nombre_convenio"]
+        else:
+            if tipo == "Renovación":
+                nuevo_inicio = inicio
+            elif tipo == "Modificación" and inicio:
+                nuevo_inicio = inicio
+            else:
+                nuevo_inicio = str(c["fecha_inicio"])
+
+            nuevo_termino = termino or str(c["fecha_termino"])
+            if nuevo_termino < nuevo_inicio:
+                flash("La fecha de término no puede ser anterior a la de inicio.")
+                return volver
+            if tipo == "Renovación" and nuevo_termino <= str(c["fecha_termino"]):
+                flash("La renovación debe extender la fecha de término.")
+                return volver
+            nuevo_nombre = nombre if tipo == "Modificación" and nombre else c["nombre_convenio"]
+
         cur.execute(
             "INSERT INTO actualizaciones_convenios (id_convenio, tipo_actualizacion, "
             "nueva_fecha_inicio, nueva_fecha_termino, numero_resolucion, fecha_resolucion, "
@@ -207,8 +236,8 @@ def actualizar_convenio(id_convenio):
         cur.execute(
             "UPDATE convenios SET nombre_convenio=%s, fecha_inicio=%s, fecha_termino=%s, "
             "estado=%s WHERE id_convenio=%s",
-            (nombre if tipo == "Modificación" and nombre else c["nombre_convenio"],
-             nuevo_inicio, nuevo_termino, "Cerrado" if cierre else c["estado"], id_convenio))
+            (nuevo_nombre, nuevo_inicio, nuevo_termino,
+             "Cerrado" if cierre else c["estado"], id_convenio))
         if cierre:
             cur.execute(
                 "UPDATE actividades SET estado = 'No ejecutada' "
@@ -222,6 +251,7 @@ def actualizar_convenio(id_convenio):
         con.commit()
     flash("Convenio actualizado.", "ok")
     return volver
+
 
 @convenios.post("/convenios/<int:id_convenio>/eliminar")
 @requiere_rol("Gestor", "Administrador")

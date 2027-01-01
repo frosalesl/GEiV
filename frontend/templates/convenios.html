@@ -2,77 +2,197 @@
 {% block contenido %}
   <h1>Convenios</h1>
 
-  {% if session['rol'] in ['Gestor', 'Administrador'] %}
-  <details>
-    <summary>Registrar convenio</summary>
-    <p><a href="{{ url_for('convenios.instituciones') }}">Registrar una nueva institución</a></p>
-    <form method="post" class="formulario">
-      <input type="hidden" name="token" value="{{ session['token'] }}">
+  <div class="tabs-convenios" role="tablist">
+    <button type="button" class="tab-btn activo" data-tab="consultar">Consultar convenios</button>
+    <button type="button" class="tab-btn" data-tab="registrar">Registrar convenio</button>
+  </div>
+
+  <div id="tab-consultar" class="tab-panel activo">
+    <form method="get" action="{{ url_for('convenios.lista_convenios') }}" class="formulario filtros-convenios">
       <label>Institución
-        <select name="id_institucion" required>
-          <option value="">Seleccione una institución</option>
-          {% for i in instituciones %}
-          <option value="{{ i.id_institucion }}">{{ i.nombre }}</option>
+        <select name="institucion">
+          <option value="">Todas</option>
+          {% for inst in instituciones %}
+            <option value="{{ inst.id_institucion }}" {% if filtros.institucion == inst.id_institucion %}selected{% endif %}>
+              {{ inst.nombre }}
+            </option>
           {% endfor %}
         </select>
       </label>
-      <label>Nombre del convenio <input name="nombre_convenio" maxlength="200" required></label>
-      <label>Fecha de firma <input type="date" name="fecha_firma"></label>
-      <label>Fecha de inicio <input type="date" name="fecha_inicio" required></label>
-      <label>Fecha de término <input type="date" name="fecha_termino" required></label>
-      <label>N° de resolución <input name="numero_resolucion_aprobacion" maxlength="50" required></label>
-      <label>Fecha de resolución <input type="date" name="fecha_resolucion_aprobacion" required></label>
-      <button>Guardar</button>
+
+      <label>Estado
+        <select name="estado">
+          <option value="">Todos</option>
+          {% for est in estados %}
+            <option value="{{ est }}" {% if filtros.estado == est %}selected{% endif %}>{{ est }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Año
+        <select name="anio">
+          <option value="">Todos</option>
+          {% for y in range(2023, 2031) %}
+            <option value="{{ y }}" {% if filtros.anio == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <button type="submit">Filtrar</button>
     </form>
-  </details>
-  {% endif %}
 
-  <h2>Consultar convenios</h2>
-  <form method="get" class="formulario">
-    <label>Institución
-      <select name="institucion">
-        <option value="">Todas</option>
-        {% for i in instituciones %}
-        <option value="{{ i.id_institucion }}" {% if filtros.institucion == i.id_institucion %}selected{% endif %}>{{ i.nombre }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Estado
-      <select name="estado">
-        <option value="">Todos</option>
-        {% for e in estados %}
-        <option {% if filtros.estado == e %}selected{% endif %}>{{ e }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ filtros.anio or '' }}"></label>
-    <button>Filtrar</button>
-  </form>
-
-  <div class="tabla">
-    <table>
-      <tr><th>Convenio</th><th>Institución</th><th>Inicio</th><th>Término</th><th>Estado</th><th>Acción</th></tr>
-      {% for c in convenios %}
-      <tr>
-        <td>{{ c.nombre_convenio }}</td>
-        <td>{{ c.institucion }}</td>
-        <td>{{ c.fecha_inicio.strftime('%d-%m-%Y') }}</td>
-        <td>{{ c.fecha_termino.strftime('%d-%m-%Y') }}</td>
-        <td>{{ c.estado }}</td>
-        <td>
-          <a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Ver</a>
-          {% if session['rol'] in ['Gestor', 'Administrador'] %}
-          <form method="post" action="{{ url_for('convenios.eliminar_convenio', id_convenio=c.id_convenio) }}"
-                onsubmit="return confirm('¿Eliminar este convenio?')">
-            <input type="hidden" name="token" value="{{ session['token'] }}">
-            <button title="Eliminar" aria-label="Eliminar convenio">🗑️</button>
-          </form>
-          {% endif %}
-        </td>
-      </tr>
-      {% else %}
-      <tr><td colspan="6">No hay convenios para mostrar.</td></tr>
-      {% endfor %}
-    </table>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th>Convenio</th>
+            <th>Institución</th>
+            <th>Inicio</th>
+            <th>Término</th>
+            <th>Estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in convenios %}
+          <tr>
+            <td>{{ c.nombre_convenio }}</td>
+            <td>{{ c.institucion }}</td>
+            <td>{{ c.fecha_inicio.strftime('%d-%m-%Y') if c.fecha_inicio else '-' }}</td>
+            <td>{{ c.fecha_termino.strftime('%d-%m-%Y') if c.fecha_termino else '-' }}</td>
+            <td>{{ c.estado }}</td>
+            <td>
+              <a href="{{ url_for('convenios.detalle_convenio', id_convenio=c.id_convenio) }}">Editar</a>
+              <form method="post" action="{{ url_for('convenios.eliminar_convenio', id_convenio=c.id_convenio) }}"
+                    onsubmit="return confirm('¿Eliminar este convenio?')">
+                <input type="hidden" name="token" value="{{ session['token'] }}">
+                <button type="submit" title="Eliminar" aria-label="Eliminar convenio">🗑️</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">Sin convenios registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
+
+  <div id="tab-registrar" class="tab-panel">
+    <form method="post" action="{{ url_for('convenios.guardar_convenio') }}" id="form-registrar-convenio">
+      <input type="hidden" name="token" value="{{ session['token'] }}">
+
+      <h2 class="subtitulo-bloque">Institución</h2>
+      <div class="caja-seccion caja-institucion">
+        <label>Institución
+          <select name="id_institucion" id="select_institucion_convenio" required>
+            <option value="" selected disabled>Seleccione una institución</option>
+            {% for inst in instituciones %}
+              <option value="{{ inst.id_institucion }}"
+                      data-contacto="{{ inst.nombre_contacto or '' }}"
+                      data-correo="{{ inst.correo_contacto or '' }}"
+                      data-telefono="{{ inst.telefono_contacto or '' }}">
+                {{ inst.nombre }}
+              </option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div class="accion-institucion">
+          <a href="{{ url_for('convenios.instituciones') }}" class="boton">Registrar una nueva institución</a>
+        </div>
+      </div>
+
+      <h2 class="subtitulo-bloque">Contraparte</h2>
+      <div class="caja-seccion formulario-3col">
+        <label>Nombre
+          <input id="contraparte_nombre" name="contraparte_nombre" maxlength="100" placeholder="Completar">
+        </label>
+
+        <label>Correo electrónico
+          <input id="contraparte_correo" type="email" name="contraparte_correo" maxlength="100" placeholder="Completar">
+        </label>
+
+        <label>Teléfono
+          <input id="contraparte_telefono" name="contraparte_telefono" maxlength="30" placeholder="Completar">
+        </label>
+      </div>
+
+      <h2 class="subtitulo-bloque">Convenio</h2>
+      <div class="caja-seccion formulario-2col">
+        <label class="campo-completo">Nombre del convenio
+          <input name="nombre_convenio" maxlength="200" required>
+        </label>
+
+        <label>Fecha de firma
+          <input type="date" name="fecha_firma">
+        </label>
+
+        <div class="grupo-vigencia">
+          <span>Inicio y término vigencia</span>
+          <div class="inputs-vigencia">
+            <input type="date" name="fecha_inicio" aria-label="Fecha de inicio de vigencia" required>
+            <input type="date" name="fecha_termino" aria-label="Fecha de término de vigencia" required>
+          </div>
+        </div>
+
+        <label>N° de resolución aprobatoria
+          <input name="numero_resolucion_aprobacion" maxlength="80" required>
+        </label>
+
+        <label>Fecha de resolución aprobatoria
+          <input type="date" name="fecha_resolucion_aprobacion" required>
+        </label>
+
+        <div class="acciones-form campo-completo">
+          <button type="submit">Guardar</button>
+          <button type="button" class="boton-secundario" data-tab="consultar">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const botones = document.querySelectorAll('[data-tab]');
+      const pestanas = document.querySelectorAll('.tab-btn');
+      const paneles = {
+        consultar: document.getElementById('tab-consultar'),
+        registrar: document.getElementById('tab-registrar')
+      };
+
+      function activar(nombre) {
+        if (!paneles[nombre]) return;
+        Object.entries(paneles).forEach(([clave, el]) => {
+          el.classList.toggle('activo', clave === nombre);
+        });
+        pestanas.forEach(btn => {
+          btn.classList.toggle('activo', btn.dataset.tab === nombre);
+        });
+      }
+
+      botones.forEach(btn => {
+        btn.addEventListener('click', () => activar(btn.dataset.tab));
+      });
+
+      if (window.location.hash === "#tab-registrar") {
+        activar("registrar");
+      }
+
+      const selectInst = document.getElementById("select_institucion_convenio");
+      const cNombre = document.getElementById("contraparte_nombre");
+      const cCorreo = document.getElementById("contraparte_correo");
+      const cTelefono = document.getElementById("contraparte_telefono");
+
+      if (selectInst && cNombre && cCorreo && cTelefono) {
+        selectInst.addEventListener("change", () => {
+          const opt = selectInst.options[selectInst.selectedIndex];
+          if (!opt) return;
+          cNombre.value = opt.dataset.contacto || "";
+          cCorreo.value = opt.dataset.correo || "";
+          cTelefono.value = opt.dataset.telefono || "";
+        });
+      }
+    })();
+  </script>
 {% endblock %}

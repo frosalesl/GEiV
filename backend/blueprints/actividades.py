@@ -22,16 +22,20 @@ def registrar(cur, accion, id_actividad, texto):
 @actividades.get("/actividades")
 @requiere_rol("Gestor", "Administrador", "Visualizador de Subrogancia")
 def lista():
-    anio = request.args.get("anio", date.today().year, type=int)
+    anio_actual = date.today().year
     filtros = {
+        "anio": request.args.get("anio", type=int),
         "convenio": request.args.get("convenio", type=int),
         "institucion": request.args.get("institucion", type=int),
         "estado": request.args.get("estado", ""),
         "apoyo": request.args.get("apoyo", ""),
     }
     sql = ("SELECT a.*, c.nombre_convenio FROM actividades a "
-           "JOIN convenios c ON c.id_convenio = a.id_convenio WHERE a.anio = %s")
-    datos = [anio]
+           "JOIN convenios c ON c.id_convenio = a.id_convenio WHERE 1 = 1")
+    datos = []
+    if filtros["anio"]:
+        sql += " AND a.anio = %s"
+        datos.append(filtros["anio"])
     if filtros["convenio"]:
         sql += " AND a.id_convenio = %s"
         datos.append(filtros["convenio"])
@@ -45,14 +49,25 @@ def lista():
         sql += " AND a.apoyo_gestion_asistencial = %s"
         datos.append(int(filtros["apoyo"]))
     with get_connection() as con, con.cursor() as cur:
-        cur.execute(sql + " ORDER BY a.mes_programado, a.nombre_actividad", datos)
+        cur.execute(sql + " ORDER BY a.anio DESC, a.mes_programado, a.nombre_actividad", datos)
         filas = cur.fetchall()
         cur.execute("SELECT id_convenio, nombre_convenio, estado FROM convenios ORDER BY nombre_convenio")
         convenios = cur.fetchall()
         cur.execute("SELECT id_institucion, nombre FROM instituciones ORDER BY nombre")
         instituciones = cur.fetchall()
-    return render_template("actividades.html", actividades=filas, convenios=convenios,
-                           instituciones=instituciones, meses=MESES, anio=anio, filtros=filtros)
+        cur.execute("SELECT DISTINCT anio FROM actividades ORDER BY anio DESC")
+        anios_db = [row["anio"] for row in cur.fetchall()]
+    anios = sorted(set(anios_db + [anio_actual]), reverse=True)
+    return render_template(
+        "actividades.html",
+        actividades=filas,
+        convenios=convenios,
+        instituciones=instituciones,
+        meses=MESES,
+        anios=anios,
+        anio_defecto=filtros["anio"] or anio_actual,
+        filtros=filtros,
+    )
 
 
 @actividades.post("/actividades")
@@ -106,14 +121,19 @@ def eliminar(id_actividad):
         flash("No se puede eliminar: tiene un oficio asociado.")
     return redirect(url_for("actividades.lista"))
 
+
 @actividades.get("/actividades/<int:id_actividad>")
 @requiere_rol("Gestor", "Administrador", "Visualizador de Subrogancia")
 def detalle(id_actividad):
     with get_connection() as con, con.cursor() as cur:
         cur.execute(
-            "SELECT a.*, c.nombre_convenio FROM actividades a "
-            "JOIN convenios c ON c.id_convenio = a.id_convenio WHERE a.id_actividad = %s",
-            (id_actividad,))
+            "SELECT a.*, c.nombre_convenio, i.nombre AS nombre_institucion "
+            "FROM actividades a "
+            "JOIN convenios c ON c.id_convenio = a.id_convenio "
+            "LEFT JOIN instituciones i ON i.id_institucion = c.id_institucion "
+            "WHERE a.id_actividad = %s",
+            (id_actividad,),
+        )
         a = cur.fetchone()
         if not a:
             abort(404)
@@ -137,14 +157,20 @@ def actualizar(id_actividad):
         return volver
 
     with get_connection() as con, con.cursor() as cur:
-        cur.execute("SELECT estado FROM actividades WHERE id_actividad = %s FOR UPDATE",
-                    (id_actividad,))
+        cur.execute(
+            "SELECT estado, apoyo_gestion_asistencial FROM actividades "
+            "WHERE id_actividad = %s FOR UPDATE",
+            (id_actividad,),
+        )
         a = cur.fetchone()
         if not a:
             abort(404)
         if accion == "oficio":
             if a["estado"] != "Ejecutada":
                 flash("El oficio solo corresponde a actividades ejecutadas.")
+                return volver
+            if not a["apoyo_gestion_asistencial"]:
+                flash("El oficio de agradecimiento solo aplica a actividades en apoyo a la gestión asistencial.")
                 return volver
             cur.execute(
                 "INSERT INTO oficios_actividades (id_actividad, numero_oficio, fecha_oficio) "
@@ -172,10 +198,13 @@ def actualizar(id_actividad):
                 return volver
             oficio = f.get("numero_oficio", "").strip()
             fecha_oficio = f.get("fecha_oficio") or None
+            if not a["apoyo_gestion_asistencial"] and (oficio or fecha_oficio):
+                flash("El oficio de agradecimiento solo aplica a actividades en apoyo a la gestión asistencial.")
+                return volver
             if estado == "Ejecutada" and bool(oficio) != bool(fecha_oficio):
                 flash("El oficio necesita número y fecha.")
                 return volver
-            if estado == "Ejecutada" and oficio:
+            if estado == "Ejecutada" and a["apoyo_gestion_asistencial"] and oficio:
                 cur.execute(
                     "INSERT INTO oficios_actividades (id_actividad, numero_oficio, fecha_oficio) "
                     "VALUES (%s, %s, %s)", (id_actividad, oficio, fecha_oficio))
@@ -187,4 +216,4 @@ def actualizar(id_actividad):
         registrar(cur, "CERRAR" if accion == "cerrar" else "EDITAR", id_actividad, mensaje)
         con.commit()
     flash(mensaje, "ok")
-    return volver 
+    return volver

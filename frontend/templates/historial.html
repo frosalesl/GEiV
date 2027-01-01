@@ -1,33 +1,64 @@
 {% extends "base.html" %}
 {% block contenido %}
   <h1>Registro de cambios</h1>
-  <p>Últimos 200 registros.</p>
-  <form method="get" class="formulario">
+  <p>
+    {% if total is defined and total > 0 %}
+      Mostrando {{ inicio }}–{{ fin }} de {{ total }} registros.
+    {% elif total is defined %}
+      No hay registros para el filtro seleccionado.
+    {% else %}
+      Histórico de movimientos registrados.
+    {% endif %}
+  </p>
+
+  <form method="get" class="formulario filtros-historial">
     <label>Sección
       <select name="entidad">
         <option value="">Todas</option>
         {% for e in entidades %}
-        <option {% if entidad == e %}selected{% endif %}>{{ e }}</option>
+        <option value="{{ e }}" {% if entidad == e %}selected{% endif %}>{{ e }}</option>
         {% endfor %}
       </select>
     </label>
-    <button>Filtrar</button>
+    <button type="submit">Filtrar</button>
   </form>
 
   <div class="tabla">
-    <table>
-      <tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Sección</th><th>Detalle</th></tr>
-      {% for r in registros %}
-      <tr>
-        <td>{{ r.fecha_hora.strftime('%d-%m-%Y %H:%M') }}</td>
-        <td>{{ r.nombre_usuario }}</td>
-        <td>{{ r.accion }}</td>
-        <td>{{ r.entidad_afectada }}</td>
-        <td>{{ r.descripcion }}</td>
-      </tr>
-      {% else %}
-      <tr><td colspan="5">Sin registros.</td></tr>
-      {% endfor %}
+    <table class="tabla-auditoria">
+      <thead>
+        <tr>
+          <th>Fecha y hora</th>
+          <th>Usuario</th>
+          <th>Acción</th>
+          <th>Sección</th>
+          <th>Detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in registros %}
+        <tr>
+          <td>{{ r.fecha_hora.strftime('%d-%m-%Y %H:%M') if r.fecha_hora else '' }}</td>
+          <td>{{ r.nombre_usuario }}</td>
+          <td>{{ r.accion }}</td>
+          <td>{{ r.entidad_afectada }}</td>
+          <td class="col-detalle" title="{{ r.descripcion }}">{{ r.descripcion }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Sin registros.</td></tr>
+        {% endfor %}
+      </tbody>
     </table>
   </div>
+
+  {% if total_paginas is defined and total_paginas > 1 %}
+  <div class="paginacion">
+    {% if pagina > 1 %}
+      <a class="boton-secundario" href="{{ url_for(request.endpoint, entidad=entidad, pagina=pagina - 1) }}">Anterior</a>
+    {% endif %}
+    <span>Página {{ pagina }} de {{ total_paginas }}</span>
+    {% if pagina < total_paginas %}
+      <a class="boton-secundario" href="{{ url_for(request.endpoint, entidad=entidad, pagina=pagina + 1) }}">Siguiente</a>
+    {% endif %}
+  </div>
+  {% endif %}
 {% endblock %}
