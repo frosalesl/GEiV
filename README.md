@@ -12,7 +12,7 @@ Plataforma web modular para la gestión de convenios, actividades y seguimiento 
 **Despliegue:** Vercel (HTTPS).
 
 # Estructura del repositorio
-`frontend/`: vistas y estilos responsive adaptados según cada rol de usuario.
+**frontend**: vistas y estilos responsive adaptados según cada rol de usuario.
 <br>
 **backend**: lógica de negocio, autenticación, permisos, alertas y auditoría.
 <br>
