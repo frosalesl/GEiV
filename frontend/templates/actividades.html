@@ -34,12 +34,35 @@
 
   <h2>Consultar actividades</h2>
   <form method="get" class="formulario">
+    <label>Institución
+      <select name="institucion">
+        <option value="">Todas</option>
+        {% for i in instituciones %}
+        <option value="{{ i.id_institucion }}" {% if filtros.institucion == i.id_institucion %}selected{% endif %}>{{ i.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
     <label>Convenio
       <select name="convenio">
         <option value="">Todos</option>
         {% for c in convenios %}
-        <option value="{{ c.id_convenio }}" {% if id_convenio == c.id_convenio %}selected{% endif %}>{{ c.nombre_convenio }}</option>
+        <option value="{{ c.id_convenio }}" {% if filtros.convenio == c.id_convenio %}selected{% endif %}>{{ c.nombre_convenio }}</option>
         {% endfor %}
+      </select>
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {% for e in ['Programada', 'Ejecutada', 'No ejecutada'] %}
+        <option {% if filtros.estado == e %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Apoyo a la gestión asistencial
+      <select name="apoyo">
+        <option value="">Todos</option>
+        <option value="1" {% if filtros.apoyo == '1' %}selected{% endif %}>Sí</option>
+        <option value="0" {% if filtros.apoyo == '0' %}selected{% endif %}>No</option>
       </select>
     </label>
     <label>Año <input type="number" name="anio" min="2000" max="2100" value="{{ anio }}"></label>

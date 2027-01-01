@@ -8,9 +8,13 @@
   <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/Cruz GEiV.jpeg') }}">
 </head>
 <body>
+  {% macro enlace(ruta, texto) %}
+    <a href="{{ ruta }}" class="{{ 'activo' if request.path.startswith(ruta) }}">{{ texto }}</a>
+  {% endmacro %}
   <header>
-      <img src="{{ url_for('static', filename='img/Logo GEiV.jpeg') }}" alt="GEiV" class="logo-header">
-    <span>{{ session['nombre'] }} · {{ session['rol'] }}</span>
+    <img src="{{ url_for('static', filename='img/Logo GEiV.jpeg') }}" alt="GEiV" class="logo-header">
+    <strong>Gestor de Innovación y Vinculación</strong>
+    <span class="usuario">{{ session['nombre'] }} · Perfil: {{ session['rol'] }}</span>
     <form method="post" action="{{ url_for('auth.salir') }}">
       <input type="hidden" name="token" value="{{ session['token'] }}">
       <button>Cerrar sesión</button>
@@ -19,24 +23,20 @@
   <div class="contenedor">
     <nav>
       {% if session['rol'] == 'Visualizador de Control de Gestión' %}
-        <a href="{{ url_for('control.consulta') }}">Consulta de actividades</a>
+        {{ enlace(url_for('control.consulta'), 'Consulta de actividades') }}
       {% else %}
-        <a href="{{ url_for('auth.panel') }}">Panel principal</a>
+        {{ enlace(url_for('auth.panel'), 'Panel principal') }}
+        {% if session['rol'] in ['Gestor', 'Administrador'] %}
+          {{ enlace(url_for('convenios.instituciones'), 'Instituciones') }}
+        {% endif %}
+        {{ enlace(url_for('convenios.lista_convenios'), 'Convenios') }}
+        {{ enlace(url_for('actividades.lista'), 'Actividades') }}
+        {% if session['rol'] == 'Administrador' %}
+          {{ enlace(url_for('admin.usuarios'), 'Usuarios y perfiles') }}
+          {{ enlace(url_for('admin.historial'), 'Registro de cambios') }}
+        {% endif %}
       {% endif %}
-      <a href="{{ url_for('perfil.mi_perfil') }}">Mi perfil</a>
-      {% if session['rol'] in ['Gestor', 'Administrador'] %}
-        <a href="{{ url_for('convenios.instituciones') }}">Instituciones</a>
-      {% endif %}
-      {% if session['rol'] != 'Visualizador de Control de Gestión' %}
-        <a href="{{ url_for('convenios.lista_convenios') }}">Convenios</a>
-      {% endif %}
-      {% if session['rol'] != 'Visualizador de Control de Gestión' %}
-        <a href="{{ url_for('actividades.lista') }}">Actividades</a>
-      {% endif %}
-      {% if session['rol'] == 'Administrador' %}
-        <a href="{{ url_for('admin.usuarios') }}">Usuarios y perfiles</a>
-        <a href="{{ url_for('admin.historial') }}">Registro de cambios</a>
-      {% endif %}
+      {{ enlace(url_for('perfil.mi_perfil'), 'Mi perfil') }}
     </nav>
     <section>
       {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}

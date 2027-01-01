@@ -60,10 +60,10 @@ header {
 
 .logo-header,
 header img {
-  height: 64px;          /* prueba 56px–72px */
+  height: 64px;
   width: auto;
   max-height: 64px;
-  max-width: 220px;      /* sube el tope horizontal si agrandas mucho */
+  max-width: 220px;
   object-fit: contain;
   border-radius: 6px;
   flex-shrink: 0;

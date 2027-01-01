@@ -40,6 +40,10 @@ def datos_panel():
             "WHERE anio = %s AND estado = 'Ejecutada' AND apoyo_gestion_asistencial = 1",
             (hoy.year,))
         ejecutadas = cur.fetchone()["total"]
+        cur.execute(
+            "SELECT estado, COUNT(*) AS total FROM actividades "
+            "WHERE anio = %s GROUP BY estado", (hoy.year,))
+        por_estado = {f["estado"]: f["total"] for f in cur.fetchall()}
 
     cumplimiento = min(ejecutadas / META_ANUAL, 1) * 100
     return {
@@ -50,4 +54,5 @@ def datos_panel():
         "ejecutadas": ejecutadas,
         "meta": META_ANUAL,
         "cumplimiento": f"{cumplimiento:.1f}".replace(".", ","),
+        "por_estado": por_estado,
     }

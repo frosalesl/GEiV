@@ -11,6 +11,13 @@
     <div class="tarjeta">Cumplimiento {{ anio }}<strong>{{ cumplimiento }} %</strong>{{ ejecutadas }} de {{ meta }} obligatorias</div>
   </div>
 
+  <h2>Actividades {{ anio }} por estado</h2>
+  <div class="tarjetas">
+    {% for e in ['Programada', 'Ejecutada', 'No ejecutada'] %}
+    <div class="tarjeta">{{ e }}<strong>{{ por_estado.get(e, 0) }}</strong></div>
+    {% endfor %}
+  </div>
+  
   <h2>Alertas de vencimiento de convenios</h2>
   <div class="tabla">
     <table>

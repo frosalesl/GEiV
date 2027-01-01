@@ -22,21 +22,37 @@ def registrar(cur, accion, id_actividad, texto):
 @actividades.get("/actividades")
 @requiere_rol("Gestor", "Administrador", "Visualizador de Subrogancia")
 def lista():
-    id_convenio = request.args.get("convenio", type=int)
     anio = request.args.get("anio", date.today().year, type=int)
+    filtros = {
+        "convenio": request.args.get("convenio", type=int),
+        "institucion": request.args.get("institucion", type=int),
+        "estado": request.args.get("estado", ""),
+        "apoyo": request.args.get("apoyo", ""),
+    }
     sql = ("SELECT a.*, c.nombre_convenio FROM actividades a "
            "JOIN convenios c ON c.id_convenio = a.id_convenio WHERE a.anio = %s")
     datos = [anio]
-    if id_convenio:
+    if filtros["convenio"]:
         sql += " AND a.id_convenio = %s"
-        datos.append(id_convenio)
+        datos.append(filtros["convenio"])
+    if filtros["institucion"]:
+        sql += " AND c.id_institucion = %s"
+        datos.append(filtros["institucion"])
+    if filtros["estado"]:
+        sql += " AND a.estado = %s"
+        datos.append(filtros["estado"])
+    if filtros["apoyo"] in ("0", "1"):
+        sql += " AND a.apoyo_gestion_asistencial = %s"
+        datos.append(int(filtros["apoyo"]))
     with get_connection() as con, con.cursor() as cur:
         cur.execute(sql + " ORDER BY a.mes_programado, a.nombre_actividad", datos)
         filas = cur.fetchall()
         cur.execute("SELECT id_convenio, nombre_convenio, estado FROM convenios ORDER BY nombre_convenio")
         convenios = cur.fetchall()
+        cur.execute("SELECT id_institucion, nombre FROM instituciones ORDER BY nombre")
+        instituciones = cur.fetchall()
     return render_template("actividades.html", actividades=filas, convenios=convenios,
-                           meses=MESES, anio=anio, id_convenio=id_convenio)
+                           instituciones=instituciones, meses=MESES, anio=anio, filtros=filtros)
 
 
 @actividades.post("/actividades")
